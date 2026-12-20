@@ -1,0 +1,59 @@
+@model List<ChatMessage>
+@{
+    ViewData["Title"] = "Hộp thư Hỗ trợ Chat";
+    string f = ViewBag.Filter ?? "";
+}
+<div class="d-flex gap-2 mb-3">
+    <a asp-action="Index" class="adm-pill-tab @(f == "" ? "active" : "")">Tất cả</a>
+    <a asp-action="Index" asp-route-filter="pending" class="adm-pill-tab @(f == "pending" ? "active" : "")">Chờ phản hồi</a>
+    <a asp-action="Index" asp-route-filter="resolved" class="adm-pill-tab @(f == "resolved" ? "active" : "")">Đã xử lý</a>
+</div>
+
+<div class="adm-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table adm-table mb-0">
+            <thead><tr><th>Khách hàng</th><th>Câu hỏi &amp; Bot trả lời</th><th>Phản hồi của Admin</th><th>Trạng thái</th><th class="text-end">Xóa</th></tr></thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">Chưa có tin nhắn chat nào.</td></tr>
+                }
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="text-nowrap">
+                            <div class="fw-semibold">@c.SenderName</div>
+                            <small class="text-muted">@c.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                        </td>
+                        <td style="max-width:320px;">
+                            <div class="fw-semibold text-dark mb-1">“@c.CustomerMessage”</div>
+                            @if (!string.IsNullOrEmpty(c.BotReply))
+                            {
+                                <div class="small text-muted">Bot: @Html.Raw(c.BotReply)</div>
+                            }
+                        </td>
+                        <td style="min-width:260px;">
+                            <form asp-action="Reply" method="post" class="d-flex gap-1">
+                                <input type="hidden" name="id" value="@c.Id" />
+                                <input type="text" name="adminReply" value="@c.AdminReply" class="form-control form-control-sm" placeholder="Nhập câu trả lời CSKH..." />
+                                <button type="submit" class="btn btn-sm btn-adm-primary text-nowrap">Gửi</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form asp-action="ToggleResolve" asp-route-id="@c.Id" method="post">
+                                <button type="submit" class="btn btn-sm @(c.IsResolved ? "btn-outline-success" : "btn-outline-warning")" style="font-size:11px;">
+                                    @(c.IsResolved ? "Đã xử lý" : "Chờ xử lý")
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-end">
+                            <form asp-action="Delete" asp-route-id="@c.Id" method="post" onsubmit="return confirm('Xóa tin nhắn này?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

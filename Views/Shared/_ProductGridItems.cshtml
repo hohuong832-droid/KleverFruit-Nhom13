@@ -1,0 +1,15 @@
+@model IEnumerable<Product>
+@if (!Model.Any())
+{
+    <div class="col-12 text-center py-5 text-muted">
+        <i class="bi bi-basket2 fs-2 d-block mb-2 opacity-50"></i>
+        Hiện chưa có sản phẩm nào trong danh mục này.
+    </div>
+}
+else
+{
+    @foreach (var p in Model)
+    {
+        <div class="col kf-tab-anim"><partial name="_ProductCard" model="p" /></div>
+    }
+}

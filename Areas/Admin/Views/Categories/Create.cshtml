@@ -1,0 +1,25 @@
+@model Category
+@{ ViewData["Title"] = "Thêm danh mục"; }
+<h3 class="fw-bold mb-3">Thêm danh mục</h3>
+<div class="card border-0 shadow-sm p-4" style="max-width: 540px;">
+    <form asp-action="Create" method="post">
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label fw-semibold"></label>
+            <input asp-for="Name" class="form-control" required />
+        </div>
+        <div class="mb-3">
+            <label asp-for="CategoryType" class="form-label fw-semibold"></label>
+            <select asp-for="CategoryType" class="form-select">
+                <option value="Product">Product (Trái cây)</option>
+                <option value="Gift">Gift (Quà tặng)</option>
+                <option value="Daily">Daily (Trái cây hàng ngày)</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label asp-for="DisplayOrder" class="form-label fw-semibold"></label>
+            <input asp-for="DisplayOrder" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-primary">Lưu danh mục</button>
+        <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+    </form>
+</div>

@@ -1,0 +1,36 @@
+@model List<Origin>
+@{ ViewData["Title"] = "Quản lý Xuất xứ"; }
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="adm-card p-4">
+            <h6 class="fw-bold mb-3">Thêm quốc gia / xuất xứ</h6>
+            <form asp-action="Create" method="post">
+                <div class="mb-3"><label class="form-label small fw-bold">Tên xuất xứ</label><input type="text" name="name" class="form-control" placeholder="VD: Pháp, Chile..." required /></div>
+                <div class="mb-3"><label class="form-label small fw-bold">Mã quốc gia (2 ký tự)</label><input type="text" name="code" class="form-control" placeholder="VD: FR, CL..." maxlength="10" /></div>
+                <button type="submit" class="btn btn-adm-primary w-100">Thêm mới</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="adm-card overflow-hidden">
+            <table class="table adm-table mb-0">
+                <thead><tr><th>Quốc gia / Xuất xứ</th><th>Mã</th><th>Số sản phẩm</th><th class="text-end">Thao tác</th></tr></thead>
+                <tbody>
+                    @foreach (var o in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@o.Name</td>
+                            <td><span class="badge bg-light text-dark border">@o.Code</span></td>
+                            <td>@o.Products.Count</td>
+                            <td class="text-end">
+                                <form asp-action="Delete" asp-route-id="@o.Id" method="post" onsubmit="return confirm('Xóa xuất xứ này?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

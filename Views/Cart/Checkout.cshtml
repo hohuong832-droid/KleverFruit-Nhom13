@@ -1,0 +1,268 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Thanh toán đơn hàng";
+    var subtotal = Model.TotalAmount;
+    var vat = Math.Round(subtotal * 0.05m);
+    var grandTotal = subtotal + vat;
+}
+<div class="kf-checkout-page py-4">
+    <div class="container" style="max-width: 1120px;">
+        <h4 class="fw-bold mb-4" style="font-size:22px;">Klever Fruit — Thanh Toán Đơn Hàng</h4>
+
+        <form asp-action="Checkout" method="post" id="kfCheckoutForm">
+            <input type="hidden" asp-for="DeliveryMethod" id="hdnDeliveryMethod" value="Delivery" />
+            <input type="hidden" asp-for="VoucherCode" id="hdnVoucherCode" />
+            <div class="row g-4 align-items-start">
+                <!-- LEFT COLUMN -->
+                <div class="col-lg-7 d-flex flex-column gap-3">
+
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <!-- Card 1: Login Prompt -->
+                        <div class="kf-co-card d-flex justify-content-between align-items-center gap-3">
+                            <div class="small text-dark">
+                                Đăng nhập để mua hàng tiện lợi và nhận được nhiều ưu đãi hơn nữa
+                            </div>
+                            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Cart/Checkout" class="btn kf-co-btn-gray text-nowrap">
+                                Đăng nhập
+                            </a>
+                        </div>
+                    }
+
+                    <!-- Card 2: Thông tin giao hàng (2 Tabs: Giao tận nơi / Nhận tại cửa hàng) -->
+                    <div class="kf-co-card">
+                        <h6 class="fw-bold mb-3" style="font-size:16px;">Thông tin giao hàng</h6>
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+                        <div class="kf-co-tabs d-flex border-bottom mb-3">
+                            <button type="button" class="kf-co-tab active flex-fill" data-method="Delivery">
+                                <i class="bi bi-truck me-2"></i>Giao tận nơi
+                            </button>
+                            <button type="button" class="kf-co-tab flex-fill" data-method="Pickup">
+                                <i class="bi bi-shop me-2"></i>Nhận tại cửa hàng
+                            </button>
+                        </div>
+
+                        <div class="d-flex flex-column gap-3">
+                            <div>
+                                <input asp-for="CustomerName" class="form-control kf-co-input" placeholder="Họ và tên" />
+                                <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="position-relative">
+                                <input asp-for="Phone" class="form-control kf-co-input pe-5" placeholder="Nhập số điện thoại" />
+                                <span class="kf-co-flag-inside">
+                                    <svg width="22" height="15" viewBox="0 0 30 20"><rect width="30" height="20" fill="#da251d" rx="2"/><polygon points="15,4 16.5,8.6 21.3,8.6 17.4,11.4 18.9,16 15,13.2 11.1,16 12.6,11.4 8.7,8.6 13.5,8.6" fill="#ff0"/></svg>
+                                </span>
+                                <span asp-validation-for="Phone" class="text-danger small"></span>
+                            </div>
+
+                            <div>
+                                <input asp-for="Email" class="form-control kf-co-input" placeholder="Nhập email (không bắt buộc)" />
+                            </div>
+
+                            <!-- Delivery Fields -->
+                            <div id="coDeliveryFields" class="d-flex flex-column gap-3">
+                                <div class="kf-co-static-field">
+                                    <div class="small text-muted" style="font-size:11px;">Quốc gia</div>
+                                    <div class="fw-medium" style="font-size:14px;">Việt Nam</div>
+                                </div>
+                                <div>
+                                    <input asp-for="ShippingAddress" id="coAddressInput" class="form-control kf-co-input" placeholder="Địa chỉ, tên đường, số nhà" />
+                                    <span asp-validation-for="ShippingAddress" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <!-- Store Selector (highlighted when Pickup tab is active, also selectable for Delivery) -->
+                            <div id="coStorePickerWrap">
+                                <label class="form-label small text-muted mb-1"><i class="bi bi-shop me-1"></i>Chọn cửa hàng xử lý / nhận hàng</label>
+                                <select asp-for="StoreId" class="form-select kf-co-input">
+                                    @foreach (var s in Model.Stores)
+                                    {
+                                        <option value="@s.Id">@s.Name — @s.Address</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Phương thức giao hàng -->
+                    <div class="kf-co-card">
+                        <h6 class="fw-bold mb-3" style="font-size:16px;">Phương thức giao hàng</h6>
+                        <div class="bg-light rounded-3 px-3 py-3 small text-muted d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-lightning-charge-fill text-warning me-1"></i> Giao nhanh nội thành trong 2 giờ (bảo quản lạnh 0–4°C)</span>
+                            <strong class="text-success">Miễn phí</strong>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Phương thức thanh toán (pixel-accurate match to image_9ab0c3.png) -->
+                    <div class="kf-co-card">
+                        <h6 class="fw-bold mb-3" style="font-size:16px;">Phương thức thanh toán</h6>
+                        <div class="kf-pay-stack">
+                            <label class="kf-payment-option kf-pay-row kf-payment-selected">
+                                <input class="kf-pay-native-radio" type="radio" asp-for="PaymentMethod" value="COD" checked />
+                                <span class="kf-pay-donut"></span>
+                                <span class="kf-pay-svg-box">
+                                    <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+                                        <rect x="6" y="4" width="16" height="15" rx="2" fill="#E3A869"/>
+                                        <rect x="12" y="4" width="4" height="6" fill="#C4823E"/>
+                                        <rect x="9" y="15" width="14" height="8" rx="1.5" fill="#1D9BF0"/>
+                                        <circle cx="16" cy="19" r="2" fill="#BAE6FD"/>
+                                        <path d="M19 22.5h6.5a1.5 1.5 0 0 1 0 3H16l-3-1.5" stroke="#D97757" stroke-width="2.2" stroke-linecap="round"/>
+                                    </svg>
+                                </span>
+                                <span class="kf-pay-label">Thanh toán khi giao hàng (COD)</span>
+                            </label>
+
+                            <label class="kf-payment-option kf-pay-row">
+                                <input class="kf-pay-native-radio" type="radio" asp-for="PaymentMethod" value="VietQR" />
+                                <span class="kf-pay-donut"></span>
+                                <span class="kf-pay-svg-box">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                                        <rect x="3" y="3" width="7" height="7" rx="1" stroke="#111" stroke-width="2"/>
+                                        <rect x="5.5" y="5.5" width="2" height="2" fill="#111"/>
+                                        <rect x="14" y="3" width="7" height="7" rx="1" stroke="#111" stroke-width="2"/>
+                                        <rect x="16.5" y="5.5" width="2" height="2" fill="#111"/>
+                                        <rect x="3" y="14" width="7" height="7" rx="1" stroke="#111" stroke-width="2"/>
+                                        <rect x="5.5" y="16.5" width="2" height="2" fill="#111"/>
+                                        <rect x="14" y="14" width="3" height="3" fill="#2563EB"/>
+                                        <rect x="18" y="14" width="3" height="3" fill="#2563EB"/>
+                                        <rect x="14" y="18" width="3" height="3" fill="#2563EB"/>
+                                        <rect x="18" y="18" width="3" height="3" fill="#111"/>
+                                    </svg>
+                                </span>
+                                <span class="kf-pay-label">Chuyển khoản qua QR - Ngân hàng</span>
+                            </label>
+
+                            <label class="kf-payment-option kf-pay-row">
+                                <input class="kf-pay-native-radio" type="radio" asp-for="PaymentMethod" value="VNPay" />
+                                <span class="kf-pay-donut"></span>
+                                <span class="kf-pay-svg-box">
+                                    <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+                                        <path d="M5 14.5L13.5 6L19 11.5L10.5 20L5 14.5Z" fill="#005BAA"/>
+                                        <path d="M12.5 20L21 11.5L26.5 17L18 25.5L12.5 20Z" fill="#ED1C24"/>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <div class="kf-pay-label">Thanh toán trực tuyến qua cổng VNPay</div>
+                                    <div class="d-flex align-items-center gap-2 mt-1">
+                                        <!-- ATM -->
+                                        <span class="kf-card-atm">ATM</span>
+                                        <!-- VISA -->
+                                        <span class="kf-card-visa">VISA</span>
+                                        <!-- JCB -->
+                                        <span class="kf-card-jcb"><span>J</span><span>C</span><span>B</span></span>
+                                        <!-- Mastercard -->
+                                        <svg width="24" height="16" viewBox="0 0 28 18">
+                                            <circle cx="10" cy="9" r="7" fill="#EB001B"/>
+                                            <circle cx="18" cy="9" r="7" fill="#F79E1B" fill-opacity="0.9"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Card 5: Hóa đơn điện tử -->
+                    <div class="kf-co-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="fw-bold mb-0" style="font-size:15px;">Hóa đơn điện tử</h6>
+                            <button type="button" id="btnToggleVat" class="btn btn-link text-muted text-decoration-none small p-0">
+                                Yêu cầu xuất <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+                        <div id="vatBox" class="d-none mt-3 row g-2">
+                            <div class="col-md-6"><input type="text" class="form-control kf-co-input" placeholder="Tên công ty / Đơn vị" /></div>
+                            <div class="col-md-6"><input type="text" class="form-control kf-co-input" placeholder="Mã số thuế" /></div>
+                        </div>
+                    </div>
+
+                    <!-- Card 6: Ghi chú đơn hàng -->
+                    <div class="kf-co-card">
+                        <input asp-for="Note" class="form-control kf-co-input" placeholder="Ghi chú đơn hàng / Nội dung in thiệp chúc mừng..." />
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN -->
+                <div class="col-lg-5 d-flex flex-column gap-3">
+                    <!-- Card 1: Giỏ hàng -->
+                    <div class="kf-co-card">
+                        <h6 class="fw-bold mb-3" style="font-size:16px;">Giỏ hàng (@Model.CartItems.Sum(x => x.Quantity))</h6>
+                        <div class="d-flex flex-column gap-3">
+                            @foreach (var item in Model.CartItems)
+                            {
+                                <div class="d-flex gap-3 pb-3 border-bottom kf-co-item">
+                                    <img src="@item.ImageUrl" alt="@item.ProductName" class="kf-co-thumb flex-shrink-0" />
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-start gap-2">
+                                            <div class="small fw-medium lh-sm">@item.ProductName</div>
+                                            <a asp-action="Index" class="text-muted small" title="Chỉnh sửa giỏ hàng"><i class="bi bi-trash"></i></a>
+                                        </div>
+                                        <div class="mt-1 mb-2">
+                                            <span class="kf-co-variant-pill">@item.VariantName <i class="bi bi-chevron-right ms-1" style="font-size:10px;"></i></span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="fw-bold small">@item.LineTotal.ToString("N0")₫</span>
+                                            <span class="small text-muted">SL: <strong>@item.Quantity</strong></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Mã khuyến mãi -->
+                    <div class="kf-co-card">
+                        <h6 class="fw-bold mb-3" style="font-size:16px;">Mã khuyến mãi</h6>
+                        <button type="button" id="btnShowVouchers" class="kf-co-voucher-trigger w-100 d-flex justify-content-between align-items-center mb-2">
+                            <span><i class="bi bi-ticket-perforated me-2"></i>Chọn mã</span>
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                        <div id="coVoucherList" class="d-none mb-2 d-flex flex-wrap gap-1">
+                            @foreach (var v in Model.ActiveVouchers)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-secondary co-pick-code" data-code="@v.Code">
+                                    @v.Code (@(v.DiscountType == "Percent" ? $"-{v.DiscountValue}%" : $"-{v.DiscountValue:N0}₫"))
+                                </button>
+                            }
+                        </div>
+                        <div class="d-flex gap-2">
+                            <input type="text" id="coCouponInput" class="form-control kf-co-input" placeholder="Mã khuyến mãi" />
+                            <button type="button" id="btnApplyCoupon" class="btn kf-co-btn-black text-nowrap px-4">Áp dụng</button>
+                        </div>
+                        <div id="coCouponMsg" class="small mt-2 d-none"></div>
+                    </div>
+
+                    <!-- Card 3: Tóm tắt đơn hàng -->
+                    <div class="kf-co-card">
+                        <h6 class="fw-bold mb-3" style="font-size:16px;">Tóm tắt đơn hàng</h6>
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span class="text-muted">Tổng tiền hàng</span>
+                            <span id="coSubtotal" data-raw="@subtotal">@subtotal.ToString("N0")₫</span>
+                        </div>
+                        <div id="coDiscountRow" class="d-flex justify-content-between small mb-2 text-success d-none">
+                            <span>Giảm giá khuyến mãi</span>
+                            <span id="coDiscountAmt">-0₫</span>
+                        </div>
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span class="text-muted">Phí vận chuyển</span>
+                            <span>Miễn phí</span>
+                        </div>
+                        <div class="d-flex justify-content-between small mb-3">
+                            <span class="text-muted">VAT (5%)</span>
+                            <span id="coVat" data-raw="@vat">@vat.ToString("N0")₫</span>
+                        </div>
+                        <div class="d-flex justify-content-between fw-bold fs-6 pt-2 border-top mb-4">
+                            <span>Tổng thanh toán</span>
+                            <span id="coGrandTotal">@grandTotal.ToString("N0")₫</span>
+                        </div>
+
+                        <button type="submit" class="btn kf-co-btn-black w-100 py-3 fw-bold" style="font-size:15px;">
+                            Đặt hàng
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

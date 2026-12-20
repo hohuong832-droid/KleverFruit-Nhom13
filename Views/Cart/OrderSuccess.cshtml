@@ -1,0 +1,47 @@
+@model Order
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+<div class="container my-5 text-center">
+    <div class="card border-0 shadow-sm p-5 mx-auto" style="max-width: 680px;">
+        <i class="bi bi-check-circle-fill text-success display-2"></i>
+        <h2 class="fw-bold mt-3">Đặt hàng thành công!</h2>
+        <p class="text-muted">Cảm ơn <strong>@Model.CustomerName</strong> đã mua sắm tại Klever Fruit. Mã đơn hàng của bạn là <strong class="kf-text-primary">@Model.OrderCode</strong>.</p>
+
+        @if (TempData["VnPaySuccess"] != null)
+        {
+            <div class="alert alert-success small">@TempData["VnPaySuccess"]</div>
+        }
+        @if (TempData["VnPayWarning"] != null)
+        {
+            <div class="alert alert-warning small">@TempData["VnPayWarning"]</div>
+        }
+
+        <div class="bg-light rounded p-3 text-start small my-3">
+            <div><strong>Chi nhánh xử lý:</strong> @(Model.Store?.Name ?? "Hệ thống Klever Fruit")</div>
+            <div><strong>Hình thức:</strong> @(Model.DeliveryMethod == "Pickup" ? "Đến lấy tại cửa hàng" : "Giao hàng tận nơi")</div>
+            <div><strong>Địa chỉ:</strong> @Model.ShippingAddress</div>
+            <div><strong>Phương thức thanh toán:</strong> @Model.PaymentMethod</div>
+            <div>
+                <strong>Trạng thái thanh toán:</strong>
+                @if (Model.PaymentStatus == "Paid")
+                {
+                    <span class="badge bg-success">Đã thanh toán</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark">Chưa thanh toán</span>
+                }
+            </div>
+            @if (!string.IsNullOrEmpty(Model.VnPayTransactionNo))
+            {
+                <div><strong>Mã giao dịch VNPay:</strong> <code>@Model.VnPayTransactionNo</code></div>
+            }
+            <div><strong>Tổng tiền:</strong> <span class="fw-bold kf-price">@Model.TotalAmount.ToString("N0")₫</span></div>
+        </div>
+        <div class="d-flex justify-content-center gap-2">
+            <a asp-controller="Home" asp-action="Index" class="btn kf-btn-primary">Về trang chủ</a>
+            <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary">Tiếp tục mua sắm</a>
+        </div>
+    </div>
+</div>

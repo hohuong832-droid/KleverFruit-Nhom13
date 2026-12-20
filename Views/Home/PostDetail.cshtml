@@ -1,0 +1,14 @@
+@model Post
+@{
+    ViewData["Title"] = Model.Title;
+}
+<div class="container my-5" style="max-width: 820px;">
+    <a asp-action="News" class="text-decoration-none small kf-text-primary">&larr; Quay lại Tin tức</a>
+    <h2 class="fw-bold mt-2">@Model.Title</h2>
+    <div class="text-muted small mb-4">Đăng ngày @Model.PublishedAt.ToString("dd/MM/yyyy")</div>
+    <div class="bg-light rounded-4 p-4 text-center mb-4">
+        <img src="@Model.ImageUrl" class="img-fluid" style="max-height:280px;" />
+    </div>
+    <p class="lead">@Model.Summary</p>
+    <p>@Model.Content</p>
+</div>

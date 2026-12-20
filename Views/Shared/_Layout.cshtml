@@ -1,0 +1,704 @@
+@inject KleverFruitMVC.Data.AppDbContext Db
+@{
+    var cart = Context.Session.GetObject<List<CartItemViewModel>>("KleverFruitCart") ?? new List<CartItemViewModel>();
+    var cartCount = cart.Sum(x => x.Quantity);
+    var selectedStore = Context.Session.GetString("SelectedStoreName") ?? "Klever Fruit 63 Yên Lãng";
+    var selectedCity = Context.Session.GetString("SelectedCity") ?? "Hà Nội";
+    var regionPicked = Context.Session.GetString("RegionPicked") == "1";
+    var stores = Db.Stores.Where(s => s.IsActive).OrderBy(s => s.City).ToList();
+    var categories = Db.Categories.OrderBy(c => c.DisplayOrder).ToList();
+    var origins = Db.Origins.OrderBy(o => o.Name).ToList();
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Klever Fruit | Trái Cây Nhập Khẩu - Giỏ Trái Cây Quà Tặng Cao Cấp</title>
+    <link rel="icon" type="image/png" href="~/favicon.png?v=4" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    
+    @if (!regionPicked)
+    {
+        <!-- Welcome Region Picker Overlay (exact match to kleverfruits.com.vn entry popup) -->
+        <div id="kfRegionOverlay" class="kf-region-overlay">
+            <div class="kf-region-card" id="kfRegionCard">
+                <div class="kf-region-bg-layer active" id="kfBgDefault" style="background-image:url('https://cdn.hstatic.net/themes/200000528965/1001501460/14/slide_2_img_2048x2048.jpg?v=329');"></div>
+                <div class="kf-region-bg-layer" id="kfBgHN" style="background-image:url('https://cdn.hstatic.net/themes/200000528965/1001501460/14/collection_banner.jpg?v=329');"></div>
+                <div class="kf-region-bg-layer" id="kfBgHCM" style="background-image:url('https://cdn.hstatic.net/themes/200001193544/1001500069/14/slide_3_img_2048x2048.jpg?v=152');"></div>
+                <div class="kf-region-inner text-center text-white">
+                    <div class="kf-region-logo d-inline-flex align-items-center justify-content-center mb-3">
+                        <span>KLEVER</span>
+                        <img src="/images/logo-apple.png" alt="Klever Fruit" style="height:1.35em;width:auto;vertical-align:-0.2em;display:inline-block;margin:0 3px;" />
+                        <span>FRUIT</span>
+                    </div>
+                    <h4 class="kf-region-title mb-4">
+                        Chọn khu vực của bạn<br />
+                        để bắt đầu hành trình cùng Klever Fruit
+                    </h4>
+                    <div class="d-flex justify-content-center gap-4">
+                        <form asp-controller="Home" asp-action="SetCity" method="post" class="m-0">
+                            <input type="hidden" name="city" value="Hà Nội" />
+                            <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                            <button type="submit" class="kf-region-box" data-bg-target="kfBgHN">
+                                <span class="kf-region-sub">THÀNH PHỐ</span>
+                                <span class="kf-region-city">HÀ NỘI</span>
+                            </button>
+                        </form>
+                        <form asp-controller="Home" asp-action="SetCity" method="post" class="m-0">
+                            <input type="hidden" name="city" value="TP. Hồ Chí Minh" />
+                            <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                            <button type="submit" class="kf-region-box" data-bg-target="kfBgHCM">
+                                <span class="kf-region-sub">THÀNH PHỐ</span>
+                                <span class="kf-region-city">HỒ CHÍ MINH</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Sticky Scroll-Down Header (chỉ hiện khi lướt xuống, ẩn khi lướt lên hoặc ở đầu trang) -->
+    <div id="kfStickyHeader" class="kf-sticky-header bg-white border-bottom shadow-sm">
+        <div class="container py-2">
+            <div class="row align-items-center">
+                <div class="col-lg-2 col-4">
+                    <a class="kf-logo text-decoration-none d-inline-flex align-items-center" asp-controller="Home" asp-action="Index">
+                        <span class="kf-logo-text" style="font-size:19px;">KLEVER</span>
+                        <span class="mx-1" aria-hidden="true">
+                            <img src="/images/logo-apple.png" alt="Klever Fruit" style="height:1.35em;width:auto;vertical-align:-0.2em;display:inline-block;margin:0 3px;" />
+                        </span>
+                        <span class="kf-logo-text" style="font-size:19px;">FRUIT</span>
+                    </a>
+                </div>
+                <div class="col-lg-8 d-none d-lg-block text-center">
+                    <div class="d-flex justify-content-center flex-wrap gap-3 kf-sticky-nav mb-1">
+                        <a asp-controller="Product" asp-action="Index" asp-route-type="gift" data-i18n="nav_tet">QUÀ TẶNG DOANH NGHIỆP TẾT 2027</a>
+                        <a asp-controller="Product" asp-action="Index" asp-route-type="gift" data-i18n="nav_gift">QUÀ TẶNG TRÁI CÂY</a>
+                        <a asp-controller="Product" asp-action="Index" data-i18n="nav_products">SẢN PHẨM</a>
+                        <a asp-controller="Product" asp-action="Index" asp-route-type="daily" data-i18n="nav_daily">TRÁI CÂY TƯƠI HÀNG NGÀY</a>
+                        <a asp-controller="Home" asp-action="News" data-i18n="nav_about">KHÁM PHÁ KLEVER</a>
+                    </div>
+                    <div class="d-flex justify-content-center align-items-center gap-3 mb-1 kf-sticky-subnav">
+                        <a asp-controller="Home" asp-action="Stores" data-i18n="nav_stores">HỆ THỐNG CỬA HÀNG</a>
+                    </div>
+                    <div class="d-flex justify-content-center gap-2">
+                        <a asp-controller="Home" asp-action="Stores" asp-route-city="Hà Nội" class="btn kf-city-btn kf-city-sm kf-city-hn" data-i18n="city_hn">THÀNH PHỐ HÀ NỘI</a>
+                        <a asp-controller="Home" asp-action="Stores" asp-route-city="TP. Hồ Chí Minh" class="btn kf-city-btn kf-city-sm kf-city-hcm" data-i18n="city_hcm">THÀNH PHỐ HỒ CHÍ MINH</a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-8 d-flex justify-content-end align-items-center gap-3">
+                    <a asp-controller="Product" asp-action="Index" class="text-dark" title="Tìm kiếm"><i class="bi bi-search fs-5"></i></a>
+                    <a asp-controller="Account" asp-action="@(User.Identity?.IsAuthenticated == true ? "Login" : "Login")" class="text-dark" title="Tài khoản"><i class="bi bi-person fs-4"></i></a>
+                    <a asp-controller="Cart" asp-action="Index" class="text-dark position-relative" title="Giỏ hàng">
+                        <i class="bi bi-bag fs-5"></i>
+                        <span class="kf-cart-badge kf-cart-badge-purple cart-count-sync">@cartCount</span>
+                    </a>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" class="kf-flag-btn" data-lang="vi" title="Tiếng Việt">
+                            <svg width="24" height="16" viewBox="0 0 30 20"><rect width="30" height="20" fill="#da251d"/><polygon points="15,4 16.5,8.6 21.3,8.6 17.4,11.4 18.9,16 15,13.2 11.1,16 12.6,11.4 8.7,8.6 13.5,8.6" fill="#ff0"/></svg>
+                        </button>
+                        <button type="button" class="kf-flag-btn" data-lang="en" title="English">
+                            <svg width="24" height="16" viewBox="0 0 60 36"><rect width="60" height="36" fill="#012169"/><path d="M0,0 L60,36 M60,0 L0,36" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,36 M60,0 L0,36" stroke="#C8102E" stroke-width="3"/><path d="M30,0 V36 M0,18 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V36 M0,18 H60" stroke="#C8102E" stroke-width="6"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Clean White Header -->
+    <header class="kf-header bg-white border-bottom">
+        <div class="container py-3">
+            <!-- Row 1: Logo + Search + Account + Cart + VN/EN Flags -->
+            <div class="row align-items-center g-3">
+                <div class="col-lg-3 col-6">
+                    <a class="kf-logo text-decoration-none d-inline-flex align-items-center" asp-controller="Home" asp-action="Index">
+                        <span class="kf-logo-text">KLEVER</span>
+                        <span class="kf-logo-apple mx-1" aria-hidden="true">
+                            <img src="/images/logo-apple.png" alt="Klever Fruit" style="height:1.35em;width:auto;vertical-align:-0.2em;display:inline-block;margin:0 3px;" />
+                        </span>
+                        <span class="kf-logo-text">FRUIT</span>
+                    </a>
+                </div>
+
+                <!-- Search Bar + Advanced Search Toggle -->
+                <div class="col-lg-5 col-12 order-3 order-lg-2 position-relative">
+                    <form asp-controller="Product" asp-action="Index" method="get" class="kf-search-group d-flex">
+                        <input type="text" name="keyword" class="form-control kf-search-input" data-i18n-placeholder="search_placeholder" placeholder="Bạn đang tìm kiếm gì?" />
+                        <button type="button" id="kfAdvSearchBtn" class="btn kf-btn-purple text-nowrap px-3" data-i18n="adv_search">Tìm kiếm nâng cao</button>
+                    </form>
+
+                    <!-- Advanced Search Dropdown Panel -->
+                    <div id="kfAdvSearchPanel" class="kf-adv-panel shadow bg-white border rounded-2 p-3 d-none">
+                        <form asp-controller="Product" asp-action="Index" method="get" class="row g-2">
+                            <div class="col-12 d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-bold small text-uppercase" style="color:#5B377F;" data-i18n="adv_search">Tìm kiếm nâng cao</span>
+                                <button type="button" id="kfAdvClose" class="btn-close btn-sm"></button>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold mb-1" data-i18n="filter_cat">Chủng loại</label>
+                                <select name="categoryId" class="form-select form-select-sm">
+                                    <option value="" data-i18n="all">Tất cả</option>
+                                    @foreach (var c in categories)
+                                    {
+                                        <option value="@c.Id">@c.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold mb-1" data-i18n="filter_origin">Xuất xứ</label>
+                                <select name="originId" class="form-select form-select-sm">
+                                    <option value="" data-i18n="all">Tất cả</option>
+                                    @foreach (var o in origins)
+                                    {
+                                        <option value="@o.Id">@o.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold mb-1" data-i18n="filter_price">Lọc giá</label>
+                                <select name="priceRange" class="form-select form-select-sm">
+                                    <option value="" data-i18n="any_price">Mọi mức giá</option>
+                                    <option value="under-500k">&lt; 500.000₫</option>
+                                    <option value="500k-1m">500.000₫ - 1.000.000₫</option>
+                                    <option value="1m-2.5m">1.000.000₫ - 2.500.000₫</option>
+                                    <option value="over-2.5m">&gt; 2.500.000₫</option>
+                                </select>
+                            </div>
+                            <div class="col-12 text-end mt-2">
+                                <button type="submit" class="btn kf-btn-purple btn-sm px-4" data-i18n="search_btn">Tìm kiếm</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Account + Cart + VN/UK Flags -->
+                <div class="col-lg-4 col-6 order-2 order-lg-3 d-flex justify-content-end align-items-center gap-3">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="dropdown">
+                            <a href="#" class="text-dark text-decoration-none d-flex align-items-center gap-2 small dropdown-toggle" data-bs-toggle="dropdown">
+                                <i class="bi bi-person fs-4"></i>
+                                <span class="d-none d-xl-inline lh-sm"><span data-i18n="account_of">Tài khoản của</span><br /><strong>@User.Identity.Name</strong></span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <li><a class="dropdown-item fw-bold" style="color:#5B377F;" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2 me-1"></i> <span data-i18n="admin_panel">Trang Quản Trị</span></a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                }
+                                <li><a class="dropdown-item" asp-controller="Cart" asp-action="MyOrders"><i class="bi bi-box-seam me-1"></i> <span data-i18n="my_orders">Đơn hàng của tôi</span></a></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                        <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-1"></i> <span data-i18n="logout">Đăng xuất</span></button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="text-dark text-decoration-none d-flex align-items-center gap-2 small">
+                            <i class="bi bi-person fs-4"></i>
+                            <span class="d-none d-xl-inline lh-sm"><span data-i18n="login">Đăng nhập</span> /<br /><strong data-i18n="register">Đăng ký</strong></span>
+                        </a>
+                    }
+
+                    <a asp-controller="Cart" asp-action="Index" class="text-dark text-decoration-none d-flex align-items-center gap-2 small position-relative">
+                        <span class="position-relative">
+                            <i class="bi bi-bag fs-4"></i>
+                            <span id="cartCountBadge" class="kf-cart-badge kf-cart-badge-purple cart-count-sync">@cartCount</span>
+                        </span>
+                        <span class="d-none d-sm-inline" data-i18n="cart">Giỏ hàng</span>
+                    </a>
+
+                    <!-- VN & UK Flags -->
+                    <div class="d-flex align-items-center gap-1 ms-1">
+                        <button type="button" class="kf-flag-btn" data-lang="vi" title="Tiếng Việt">
+                            <svg width="26" height="17" viewBox="0 0 30 20"><rect width="30" height="20" fill="#da251d"/><polygon points="15,4 16.5,8.6 21.3,8.6 17.4,11.4 18.9,16 15,13.2 11.1,16 12.6,11.4 8.7,8.6 13.5,8.6" fill="#ff0"/></svg>
+                        </button>
+                        <button type="button" class="kf-flag-btn" data-lang="en" title="English">
+                            <svg width="26" height="17" viewBox="0 0 60 36"><rect width="60" height="36" fill="#012169"/><path d="M0,0 L60,36 M60,0 L0,36" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,36 M60,0 L0,36" stroke="#C8102E" stroke-width="3"/><path d="M30,0 V36 M0,18 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V36 M0,18 H60" stroke="#C8102E" stroke-width="6"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: 48h Promise + Store Picker Pill -->
+            <div class="row align-items-center mt-2 g-2">
+                <div class="col-lg-9 text-lg-center small text-dark" data-i18n-html="promise_48h">
+                    Công ty đầu tiên và duy nhất tại Việt Nam hoàn tiền và đổi trả hàng <strong>KHÔNG LÝ DO</strong> trong vòng 48h
+                </div>
+                <div class="col-lg-3 text-lg-end">
+                    <button type="button" class="btn kf-store-pill text-start" data-bs-toggle="modal" data-bs-target="#storeModal">
+                        <i class="bi bi-geo-alt me-2 fs-5"></i>
+                        <span class="lh-sm d-inline-block text-truncate" style="max-width:170px;">
+                            <span style="font-size:11px;opacity:.9;" data-i18n="deliver_or_pickup">Giao hoặc đến lấy tại</span><br />
+                            <strong>@selectedStore</strong>
+                        </span>
+                        <i class="bi bi-chevron-down ms-2 small"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 3: Centered Clean Uppercase Menu -->
+        <nav class="border-top bg-white">
+            <div class="container">
+                <ul class="nav justify-content-center py-2 kf-main-nav position-relative">
+                    <li class="nav-item"><a class="nav-link" asp-controller="Product" asp-action="Index" asp-route-type="gift" data-i18n="nav_tet">QUÀ TẶNG DOANH NGHIỆP TẾT 2027</a></li>
+
+                    <!-- Mega Menu 5 cột: QUÀ TẶNG TRÁI CÂY (di chuột mở tự động) -->
+                    <li class="nav-item kf-has-mega">
+                        <a class="nav-link kf-nav-caret" asp-controller="Product" asp-action="Index" asp-route-type="gift" data-i18n="nav_gift">QUÀ TẶNG TRÁI CÂY</a>
+                        <div class="kf-mega-panel">
+                            <div class="kf-mega-grid">
+                                <div class="kf-mega-col">
+                                    <a class="kf-mega-title" asp-controller="Product" asp-action="Index" asp-route-type="gift">Chúc mừng nhân dịp</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift" asp-route-keyword="Tết">Tết Nguyên Đán</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Ngày Nhà Giáo Việt Nam 20/11</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Ngày Phụ Nữ Việt Nam 20/10</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Trung Thu 2026</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Báo Chí Cách Mạng Việt Nam 21/6</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Mừng Đại Lễ 30/04</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Quốc Tế Phụ Nữ 08/03</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Lễ Tình Nhân 14/02</a>
+                                </div>
+                                <div class="kf-mega-col">
+                                    <a class="kf-mega-title" asp-controller="Product" asp-action="Index" asp-route-type="gift">Quà Tặng Trái Cây Cao Cấp</a>
+                                    @foreach (var c in categories.Where(x => x.CategoryType == "Gift"))
+                                    {
+                                        <a asp-controller="Product" asp-action="Index" asp-route-categoryId="@c.Id">@c.Name</a>
+                                    }
+                                </div>
+                                <div class="kf-mega-col">
+                                    <a class="kf-mega-title" asp-controller="Product" asp-action="Index" asp-route-type="gift">Giỏ Quà Cảm Ơn Cao Cấp</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Cảm ơn Ông/ Bà</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Cảm ơn Bố/ Mẹ</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Cảm ơn Anh ấy/ Cô ấy</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Cảm ơn Đồng nghiệp/ Đối tác</a>
+                                </div>
+                                <div class="kf-mega-col">
+                                    <a class="kf-mega-title" asp-controller="Product" asp-action="Index" asp-route-type="gift">Giỏ Trái Cây Chúc Sức Khỏe</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Chúc sức khỏe Ông/ Bà</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Chúc sức khỏe Bố/ Mẹ</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Chúc sức khỏe Anh ấy/ Cô ấy</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Chúc sức khỏe Đối tác/ Đồng nghiệp</a>
+                                </div>
+                                <div class="kf-mega-col">
+                                    <a class="kf-mega-title" asp-controller="Product" asp-action="Index" asp-route-type="gift">Giỏ Trái Cây Sinh nhật</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Sinh nhật Ông/ Bà</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Sinh nhật Bố/ Mẹ</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Sinh nhật Anh ấy/ Cô ấy</a>
+                                    <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Sinh nhật Đối tác/ Đồng nghiệp</a>
+                                </div>
+                            </div>
+                            <div class="kf-mega-footer">
+                                <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Giỏ Trái Cây Chúc Mừng</a>
+                                <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Giỏ Quà Chia Buồn</a>
+                                <a asp-controller="Product" asp-action="Index" asp-route-type="gift">Thắp Lễ</a>
+                            </div>
+                        </div>
+                    </li>
+
+                    <!-- Hover Dropdown dọc: SẢN PHẨM (16 mục chuẩn mẫu) -->
+                    <li class="nav-item kf-has-drop">
+                        <a class="nav-link kf-nav-caret" asp-controller="Product" asp-action="Index" data-i18n="nav_products">SẢN PHẨM</a>
+                        <ul class="kf-vdrop">
+                            <li><a asp-controller="Product" asp-action="Index">Trái Cây Đang Mùa</a></li>
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-keyword="Cherry">Cherry Nhập Khẩu</a></li>
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-keyword="Shine Muscat">Nho Sữa Hàn Quốc</a></li>
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-keyword="Nho">Nho Nhập Khẩu</a></li>
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-keyword="Lê">Lê Nhập Khẩu</a></li>
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-keyword="Dâu">Dâu Tây</a></li>
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-keyword="Việt Quất">Việt Quất Nhập Khẩu</a></li>
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-keyword="Kiwi">Kiwi Nhập Khẩu</a></li>
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-keyword="Mận">Mận Nhập Khẩu</a></li>
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-keyword="Đào">Đào, Xuân Đào</a></li>
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-keyword="Táo">Táo Nhập Khẩu</a></li>
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-keyword="Cam">Cam, Quýt</a></li>
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-keyword="Việt Nam">Trái cây Việt Nam</a></li>
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-type="daily">Trái Cây Cắt Sẵn</a></li>
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-type="daily">Đồ Uống</a></li>
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-type="gift">Thẻ quà tặng</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Hover Dropdown dọc: SỐNG LÀNH MỖI NGÀY -->
+                    <li class="nav-item kf-has-drop">
+                        <a class="nav-link kf-nav-caret" asp-controller="Product" asp-action="Index" asp-route-type="daily" data-i18n="nav_daily">SỐNG LÀNH MỖI NGÀY</a>
+                        <ul class="kf-vdrop">
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-type="daily">Vitamin Cho Gia Đình</a></li>
+                            <li><a asp-controller="Product" asp-action="Index" asp-route-type="daily">Combo Trái Cây Theo Ngày</a></li>
+                            <li><a asp-controller="Home" asp-action="News">Kiến Thức Dinh Dưỡng</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Hover Dropdown dọc: KHÁM PHÁ KLEVER -->
+                    <li class="nav-item kf-has-drop">
+                        <a class="nav-link kf-nav-caret" asp-controller="Home" asp-action="News" data-i18n="nav_about">KHÁM PHÁ KLEVER</a>
+                        <ul class="kf-vdrop">
+                            <li><a asp-controller="Home" asp-action="News">Tin Tức &amp; Sự Kiện</a></li>
+                            <li><a asp-controller="Home" asp-action="News">Câu Chuyện Thương Hiệu</a></li>
+                            <li><a asp-controller="Home" asp-action="News">Chính Sách Đổi Trả 48H</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Stores" data-i18n="nav_stores">HỆ THỐNG CỬA HÀNG</a></li>
+                </ul>
+
+                <!-- City Switcher Row -->
+                <div class="d-flex justify-content-center gap-3 pb-3">
+                    <a asp-controller="Home" asp-action="Stores" asp-route-city="Hà Nội" class="btn kf-city-btn @(selectedCity == "Hà Nội" ? "kf-city-hn" : "kf-city-hcm")" data-i18n="city_hn">
+                        THÀNH PHỐ HÀ NỘI
+                    </a>
+                    <a asp-controller="Home" asp-action="Stores" asp-route-city="TP. Hồ Chí Minh" class="btn kf-city-btn @(selectedCity == "TP. Hồ Chí Minh" ? "kf-city-hn" : "kf-city-hcm")" data-i18n="city_hcm">
+                        THÀNH PHỐ HỒ CHÍ MINH
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="bg-white">
+        @RenderBody()
+    </main>
+
+    <!-- Exact 5-Column Klever Fruit White Footer + Bottom Support Bar (image_8ddfd9.png) -->
+    <footer class="kf-footer bg-white mt-5 pt-5 border-top">
+        <div class="container pb-4">
+            <!-- Purple Badge Logo -->
+            <div class="mb-4">
+                <a asp-controller="Home" asp-action="Index" class="kf-footer-logo-badge text-decoration-none d-inline-flex align-items-center">
+                    <span>KLEVER</span>
+                    <img src="/images/logo-apple-white.png" alt="Klever Fruit" style="height:1.35em;width:auto;vertical-align:-0.2em;display:inline-block;margin:0 3px;" />
+                    <span>FRUIT</span>
+                </a>
+            </div>
+
+            <div class="row g-4 kf-footer-cols">
+                <!-- Col 1: Thông tin công ty -->
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="kf-footer-heading" data-i18n="ft_company">Thông tin công ty</h6>
+                    <p class="small mb-2 text-dark">CÔNG TY CỔ PHẦN THƯƠNG MẠI VÀ ĐẦU TƯ K.L.E.V.E</p>
+                    <p class="small mb-2 text-muted">Số đăng ký kinh doanh: 0101628217-005</p>
+                    <p class="small mb-2 text-muted">Địa chỉ: Số 207B Lê Văn Sỹ, Phường Nhiêu Lộc, TP. Hồ Chí Minh / 63 Yên Lãng, Đống Đa, Hà Nội</p>
+                    <p class="small mb-2 text-muted">Hotline: 0986.991.907 (Hồ Chí Minh) / 0972.747.899 (Hà Nội)</p>
+                    <p class="small mb-3 text-muted">Email CSKH: cskh@kleverjuice.com.vn</p>
+                    <div class="d-inline-flex align-items-center gap-2 border border-primary rounded-pill px-3 py-1" style="background:#f4faff;">
+                        <i class="bi bi-patch-check-fill text-primary fs-5"></i>
+                        <div style="line-height:1.1;">
+                            <div class="fw-bold text-primary" style="font-size:10px;">ĐÃ THÔNG BÁO</div>
+                            <div class="text-primary" style="font-size:9px;">BỘ CÔNG THƯƠNG</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Col 2: Chính sách và Dịch vụ -->
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="kf-footer-heading" data-i18n="ft_policy">Chính sách và Dịch vụ</h6>
+                    <ul class="list-unstyled kf-footer-links">
+                        <li><a asp-controller="Home" asp-action="News">Đổi trả 48h</a></li>
+                        <li><a asp-controller="Home" asp-action="News">Chính sách khách hàng thân thiết</a></li>
+                        <li><a asp-controller="Home" asp-action="News">Chính sách bảo mật thông tin cá nhân</a></li>
+                        <li><a asp-controller="Home" asp-action="News">Chính sách mua hàng trên Kênh Klever Fruit Online</a></li>
+                        <li><a asp-controller="Home" asp-action="News">Hướng dẫn sử dụng E-voucher</a></li>
+                        <li><a asp-controller="Home" asp-action="News">Thông Báo Thực Hiện Xuất Hóa Đơn VAT Tại Cửa Hàng Klever Fruit</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Quà Tặng -->
+                <div class="col-lg-2 col-md-4">
+                    <h6 class="kf-footer-heading" data-i18n="ft_gift">Quà Tặng</h6>
+                    <ul class="list-unstyled kf-footer-links">
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-type="gift">Tết Nguyên Đán</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-type="gift">Quà Tặng Ngày Nhà Giáo Việt Nam 20/11</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-type="gift">Quà Tặng Ngày Phụ Nữ Việt Nam 20/10</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-type="gift">Quà Tặng Trung thu</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-type="gift">Quà Tặng Ngày Báo Chí Việt Nam 21/6</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-type="gift">Quà Tặng Ngày Quốc tế Phụ nữ 08/03</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-type="gift">Quà Tặng Mừng Lễ Tình nhân 14/02</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-type="gift">Quà Tặng Cao Cấp Mừng Lễ 30/04</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Kênh liên hệ -->
+                <div class="col-lg-2 col-md-4">
+                    <h6 class="kf-footer-heading" data-i18n="ft_social">Kênh liên hệ</h6>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <a href="#" class="kf-ft-icon" style="background:#3b5998;" title="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="kf-ft-icon" style="background:#0068ff;font-size:11px;font-weight:800;" title="Zalo">Zalo</a>
+                        <a href="#" class="kf-ft-icon" style="background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);" title="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="kf-ft-icon" style="background:#111;" title="TikTok"><i class="bi bi-tiktok"></i></a>
+                        <a href="#" class="kf-ft-icon" style="background:#ff0000;" title="YouTube"><i class="bi bi-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Col 5: Hệ thống cửa hàng -->
+                <div class="col-lg-2 col-md-4">
+                    <h6 class="kf-footer-heading" data-i18n="nav_stores">Hệ thống cửa hàng</h6>
+                    <ul class="list-unstyled kf-footer-links">
+                        <li><a asp-controller="Home" asp-action="Stores" asp-route-city="Hà Nội">Hà Nội</a></li>
+                        <li><a asp-controller="Home" asp-action="Stores" asp-route-city="TP. Hồ Chí Minh">Hồ Chí Minh</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Red Support Bar -->
+        <div class="kf-bottom-bar border-top">
+            <div class="container-fluid px-0 d-flex flex-wrap align-items-center justify-content-between">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <div class="kf-support-ribbon">Hỗ trợ khách hàng</div>
+                    <span class="small px-2"><i class="bi bi-headset me-1"></i><strong class="text-danger">MUA HÀNG:</strong> 0972.747.899 / 1900.63.38.83</span>
+                    <span class="small px-2"><i class="bi bi-telephone-fill me-1"></i><strong class="text-danger">HOTLINE:</strong> 0972.747.899 / 1900.63.38.83</span>
+                    <span class="small px-2"><i class="bi bi-envelope-fill me-1"></i><strong class="text-danger">EMAIL:</strong> CSKH@KLEVERJUICE.COM.VN</span>
+                </div>
+                <div class="small text-muted pe-3 py-2">
+                    Copyright &copy; @DateTime.Now.Year <a asp-controller="Home" asp-action="Index" class="text-primary text-decoration-none">Klever Fruit</a>.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Store Selector Modal -->
+    <div class="modal fade" id="storeModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header text-white" style="background:#5B377F;">
+                    <h5 class="modal-title fs-6"><i class="bi bi-geo-alt-fill me-1"></i> <span data-i18n="choose_store">Chọn khu vực &amp; cửa hàng gần bạn</span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form asp-controller="Home" asp-action="SetStore" method="post">
+                    <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" data-i18n="city_label">Tỉnh / Thành phố</label>
+                            <select id="modalCityFilter" class="form-select">
+                                <option value="">-- Tất cả khu vực --</option>
+                                <option value="Hà Nội">Hà Nội</option>
+                                <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold" data-i18n="store_label">Chọn cửa hàng</label>
+                            <select name="storeId" id="modalStoreSelect" class="form-select" required>
+                                @foreach (var s in stores)
+                                {
+                                    <option value="@s.Id" data-city="@s.City">@s.Name - @s.District (@s.City)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn kf-btn-purple" data-i18n="confirm_store">Xác nhận cửa hàng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    
+    <!-- Product Quick View Modal (exact match to image_9a3900.jpg) -->
+    <div class="modal fade" id="kfQuickViewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg" style="max-width: 860px;">
+            <div class="modal-content border-0 rounded-2 shadow-lg position-relative p-3 p-md-4">
+                <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                <div class="row g-4 align-items-start">
+                    <!-- Left Image + Thumbnails -->
+                    <div class="col-md-5">
+                        <div class="position-relative bg-light rounded-2 overflow-hidden border">
+                            <span id="qvDiscountPill" class="kf-qv-discount d-none">-0%</span>
+                            <img id="qvMainImg" src="" alt="" class="w-100" style="aspect-ratio:1/1;object-fit:cover;" />
+                        </div>
+                        <div class="d-flex gap-2 mt-2">
+                            <img id="qvThumb1" src="" class="kf-qv-thumb active" alt="" />
+                            <img id="qvThumb2" src="" class="kf-qv-thumb" alt="" />
+                        </div>
+                    </div>
+
+                    <!-- Right Product Info + Variants + Qty + Red CTA -->
+                    <div class="col-md-7">
+                        <h5 id="qvTitle" class="fw-bold mb-2 pe-4" style="font-size:19px;"></h5>
+                        <div class="small text-muted mb-3">
+                            Mã sản phẩm: <strong id="qvSku" class="kf-text-primary"></strong>
+                            <span class="mx-2">|</span>
+                            Tình trạng: <strong id="qvStock" class="kf-text-primary">Còn hàng</strong>
+                            <span class="mx-2">|</span>
+                            Xuất xứ: <strong id="qvOrigin" class="kf-text-primary"></strong>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="small fw-semibold text-muted" style="min-width:65px;">Giá:</span>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span id="qvPrice" class="fs-4 fw-bold text-danger"></span>
+                                <span id="qvOldPrice" class="text-muted text-decoration-line-through small d-none"></span>
+                                <span id="qvDiscountTag" class="kf-qv-percent-tag d-none"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            <span class="small fw-semibold text-muted pt-2" style="min-width:65px;">Tiêu đề:</span>
+                            <div id="qvVariants" class="d-flex flex-column gap-2 flex-grow-1"></div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="small fw-semibold text-muted" style="min-width:65px;">Số lượng:</span>
+                            <div class="d-inline-flex align-items-center border rounded-1">
+                                <button type="button" id="qvQtyMinus" class="kf-qv-qty-btn">−</button>
+                                <input type="number" id="qvQtyInput" value="1" min="1" max="99" class="kf-qv-qty-input" />
+                                <button type="button" id="qvQtyPlus" class="kf-qv-qty-btn">+</button>
+                            </div>
+                        </div>
+
+                        <button type="button" id="qvAddToCartBtn" class="btn kf-qv-add-btn w-100 text-uppercase mb-3">
+                            THÊM VÀO GIỎ
+                        </button>
+
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <span class="small text-muted me-1">Chia sẻ:</span>
+                            <a href="#" onclick="return false;" class="kf-share-dot" style="background:#0084ff;"><i class="bi bi-messenger"></i></a>
+                            <a href="#" onclick="return false;" class="kf-share-dot" style="background:#1da1f2;"><i class="bi bi-twitter"></i></a>
+                            <a href="#" onclick="return false;" class="kf-share-dot" style="background:#bd081c;"><i class="bi bi-pinterest"></i></a>
+                            <button type="button" id="qvCopyLink" class="kf-share-dot border-0" style="background:#777;" title="Sao chép link"><i class="bi bi-link-45deg"></i></button>
+                        </div>
+
+                        <div>
+                            <a id="qvDetailsLink" href="#" class="small text-dark text-decoration-underline">Xem chi tiết sản phẩm &raquo;</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top-Right Add-to-Cart Rich Popup (exact match to image_8d0565.png) -->
+    <div id="kfCartPopup" class="kf-cart-popup d-none">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="kf-cart-popup-title" data-i18n="added_success">Đã thêm vào giỏ hàng thành công!</span>
+            <button type="button" id="kfCartPopupClose" class="kf-cart-popup-close" aria-label="Đóng">&times;</button>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <img id="kfPopupImg" src="" alt="" class="kf-cart-popup-img" />
+            <div class="flex-grow-1">
+                <div id="kfPopupName" class="kf-cart-popup-name"></div>
+                <a asp-controller="Cart" asp-action="Index" id="kfPopupPrice" class="kf-cart-popup-price"></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Right Stack -->
+    <div id="kfChatWidget" class="kf-chat-launcher">
+        <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="kf-top-fab shadow-sm mb-2" title="Lên đầu trang">
+            <i class="bi bi-chevron-up"></i>
+        </button>
+        <div class="position-relative">
+            <div id="kfContactMenu" class="kf-contact-popover shadow-lg d-none">
+                <button type="button" id="kfContactMenuClose" class="kf-contact-pop-close" aria-label="Đóng">&times;</button>
+                <a href="https://m.me/KleverFruits" target="_blank" rel="noopener" class="kf-contact-item">
+                    <span class="kf-ci-ico" style="background:#0084ff;"><i class="bi bi-messenger"></i></span>
+                    <span>Chat với Klever Fruit qua Messenger</span>
+                </a>
+                <a href="tel:1900633883" class="kf-contact-item">
+                    <span class="kf-ci-ico" style="background:#dc3545;"><i class="bi bi-telephone-fill"></i></span>
+                    <span>Đường dây nóng (1900 63 38 83)</span>
+                </a>
+                <a href="https://zalo.me/1900633883" target="_blank" rel="noopener" class="kf-contact-item">
+                    <span class="kf-ci-ico" style="background:#0068ff;font-weight:800;font-size:10px;">Zalo</span>
+                    <span>Chat với Klever Fruit qua Zalo</span>
+                </a>
+                <button type="button" id="kfOpenFeedback" class="kf-contact-item border-0 bg-transparent w-100 text-start">
+                    <span class="kf-ci-ico" style="background:#198754;"><i class="bi bi-envelope-fill"></i></span>
+                    <span>Góp ý</span>
+                </button>
+            </div>
+            <button type="button" id="kfContactToggle" class="kf-contact-fab shadow" title="Liên hệ Klever Fruit">
+                <i class="bi bi-chat-dots-fill fs-5" id="kfContactIcon"></i>
+                <span data-i18n="contact" id="kfContactLabel">Liên hệ</span>
+            </button>
+        </div>
+        <div class="position-relative mt-4">
+            <div id="kfHereBadge" class="kf-here-arc" aria-hidden="true">
+                <svg viewBox="0 0 96 84" width="96" height="84">
+                    <defs><path id="kfHereCurve" d="M 10,48 A 38,38 0 0,1 86,44" /></defs>
+                    <text class="kf-here-stroke"><textPath href="#kfHereCurve" startOffset="50%" text-anchor="middle">We Are Here!</textPath></text>
+                    <text class="kf-here-fill"><textPath href="#kfHereCurve" startOffset="50%" text-anchor="middle">We Are Here!</textPath></text>
+                </svg>
+                <span class="kf-here-hand">👋</span>
+            </div>
+            <button type="button" id="kfChatToggle" class="kf-chat-fab shadow-lg position-relative" title="Hỏi đáp trực tuyến">
+                <i class="bi bi-chat-fill fs-3"></i>
+                <span class="kf-chat-unread">1</span>
+            </button>
+        </div>
+    </div>
+
+    
+    <!-- Modal Góp ý -->
+    <div class="modal fade" id="kfFeedbackModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width:460px;">
+            <div class="modal-content border-0 rounded-2 shadow-lg p-3 p-md-4">
+                <div class="position-relative text-center mb-3">
+                    <h6 class="fw-semibold mb-0" style="font-size:17px;">Góp ý</h6>
+                    <button type="button" class="btn-close position-absolute top-0 end-0" style="font-size:12px;" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <form id="kfFeedbackForm">
+                    <input type="text" name="name" class="form-control kf-fb-input mb-2" placeholder="Tên của bạn" required />
+                    <input type="email" name="email" class="form-control kf-fb-input mb-2" placeholder="Email của bạn" required />
+                    <input type="tel" name="phone" class="form-control kf-fb-input mb-2" placeholder="Số điện thoại của bạn" required />
+                    <textarea name="content" rows="4" class="form-control kf-fb-input mb-2" placeholder="Nội dung" required></textarea>
+                    <div id="kfFeedbackMsg" class="small mb-2 d-none"></div>
+                    <p class="text-muted mb-3" style="font-size:11px;line-height:1.45;">
+                        Mọi góp ý của bạn được gửi trực tiếp tới hệ thống chăm sóc khách hàng <strong>Klever Fruit</strong> để cải thiện chất lượng dịch vụ.
+                    </p>
+                    <div class="text-center">
+                        <button type="submit" id="kfFeedbackSubmit" class="btn kf-fb-submit">GỬI CHO CHÚNG TÔI</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q&A Chat Popup -->
+    <div id="kfChatBox" class="kf-chat-box shadow-lg d-none">
+        <div class="kf-chat-header d-flex justify-content-between align-items-center text-white px-3 py-2">
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-success rounded-circle p-1">&nbsp;</span>
+                <div>
+                    <div class="fw-bold small" data-i18n="chat_title">Trợ lý Klever Fruit</div>
+                    <div style="font-size:11px;opacity:.85;" data-i18n="chat_sub">Hỗ trợ tư vấn &amp; giải đáp 24/7</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+                <button type="button" id="kfChatReset" class="btn btn-sm text-white" title="Làm mới hội thoại"><i class="bi bi-arrow-clockwise"></i></button>
+                <button type="button" id="kfChatClose" class="btn btn-sm text-white"><i class="bi bi-x-lg"></i></button>
+            </div>
+        </div>
+        <div id="kfChatMessages" class="kf-chat-messages p-3">
+            <div class="kf-msg-bot" data-i18n-html="chat_welcome">
+                Xin chào! 👋 Mình là trợ lý <b>Klever Fruit</b>. Bạn cần tư vấn trái cây nhập khẩu, giỏ quà tặng hay thanh toán QR?
+            </div>
+        </div>
+        <div class="kf-chat-quick px-2 pb-2 d-flex flex-wrap gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm kf-quick-q">Giỏ quà dưới 1 triệu</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm kf-quick-q">Mã giảm giá hôm nay</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm kf-quick-q">Tra cứu đơn hàng</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm kf-quick-q">Cửa hàng gần nhất</button>
+        </div>
+        <form id="kfChatForm" class="d-flex border-top p-2 gap-2 bg-white">
+            <input type="text" id="kfChatInput" class="form-control form-control-sm" data-i18n-placeholder="chat_placeholder" placeholder="Nhập câu hỏi của bạn..." autocomplete="off" />
+            <button type="submit" class="btn kf-btn-purple btn-sm px-3"><i class="bi bi-send-fill"></i></button>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

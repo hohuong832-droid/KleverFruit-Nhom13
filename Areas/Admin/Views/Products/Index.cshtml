@@ -1,0 +1,76 @@
+@model List<Product>
+@{ ViewData["Title"] = "Quản lý Sản phẩm & Kho"; }
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control form-control-sm" style="width:220px;" placeholder="Tìm tên sản phẩm..." />
+        <select name="categoryId" class="form-select form-select-sm" style="width:180px;">
+            <option value="">-- Tất cả danh mục --</option>
+            @foreach (var c in (List<Category>)ViewBag.Categories)
+            {
+                <option value="@c.Id" selected="@(ViewBag.CategoryId != null && (int)ViewBag.CategoryId == c.Id)">@c.Name</option>
+            }
+        </select>
+        <select name="status" class="form-select form-select-sm" style="width:150px;">
+            <option value="">-- Trạng thái --</option>
+            <option value="active" selected="@(ViewBag.Status == "active")">Đang bán</option>
+            <option value="hidden" selected="@(ViewBag.Status == "hidden")">Đang ẩn</option>
+            <option value="bestseller" selected="@(ViewBag.Status == "bestseller")">Best Seller</option>
+            <option value="gift" selected="@(ViewBag.Status == "gift")">Quà tặng</option>
+        </select>
+        <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-funnel me-1"></i>Lọc</button>
+    </form>
+    <a asp-action="Create" class="btn btn-adm-primary btn-sm px-3"><i class="bi bi-plus-lg me-1"></i> Thêm sản phẩm</a>
+</div>
+
+<div class="adm-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table adm-table mb-0">
+            <thead>
+                <tr><th>Sản phẩm</th><th>Danh mục / Xuất xứ</th><th>Giá bán</th><th>Tồn kho</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    var totalStock = p.Variants.Sum(v => v.StockQuantity);
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="@p.ImageUrl" class="adm-thumb" alt="@p.Name" />
+                                <div>
+                                    <div class="fw-semibold">@p.Name</div>
+                                    <div class="d-flex gap-1 mt-1">
+                                        @if (p.IsBestSeller) { <span class="badge bg-danger-subtle text-danger" style="font-size:10px;">Best Seller</span> }
+                                        @if (p.IsGift) { <span class="badge bg-warning-subtle text-warning" style="font-size:10px;">Quà tặng</span> }
+                                        <span class="badge bg-light text-muted border" style="font-size:10px;">@p.Variants.Count quy cách</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div>@p.Category?.Name</div>
+                            <small class="text-muted">@p.Origin?.Name</small>
+                        </td>
+                        <td class="fw-bold text-danger">@p.MinPrice.ToString("N0")₫</td>
+                        <td>
+                            <span class="badge @(totalStock <= 15 ? "bg-danger" : "bg-success-subtle text-success")">@totalStock</span>
+                        </td>
+                        <td>
+                            <form asp-action="ToggleActive" asp-route-id="@p.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm @(p.IsActive ? "btn-outline-success" : "btn-outline-secondary")" style="font-size:11px;">
+                                    @(p.IsActive ? "Đang bán" : "Đang ẩn")
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Sửa &amp; Kho</a>
+                            <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa sản phẩm này?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

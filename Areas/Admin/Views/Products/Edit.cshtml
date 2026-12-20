@@ -1,0 +1,119 @@
+@model ProductCreateEditViewModel
+@{ ViewData["Title"] = "Chỉnh sửa sản phẩm & Biến thể"; }
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="adm-card p-4">
+            <h6 class="fw-bold mb-3">Thông tin chung</h6>
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="Id" />
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Tên sản phẩm</label>
+                        <input asp-for="Name" class="form-control" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Danh mục</label>
+                        <select asp-for="CategoryId" class="form-select">
+                            @foreach (var c in (List<Category>)ViewBag.Categories) { <option value="@c.Id">@c.Name</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Xuất xứ</label>
+                        <select asp-for="OriginId" class="form-select">
+                            @foreach (var o in (List<Origin>)ViewBag.Origins) { <option value="@o.Id">@o.Name</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-7">
+                        <label class="form-label small fw-bold">URL ảnh hiện tại</label>
+                        <input asp-for="ImageUrl" class="form-control" />
+                    </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Ảnh phụ khi di chuột (URL)</label>
+                <input asp-for="HoverImageUrl" class="form-control" placeholder="https://... (đổi sang ảnh này khi hover)" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Hoặc tải ảnh phụ khi di chuột</label>
+                <input asp-for="HoverImageFile" type="file" accept="image/*" class="form-control" />
+            </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-bold">Hoặc tải ảnh mới</label>
+                        <input asp-for="ImageFile" type="file" accept="image/*" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Mô tả ngắn</label>
+                        <input asp-for="ShortDescription" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Mô tả chi tiết</label>
+                        <textarea asp-for="Description" rows="3" class="form-control"></textarea>
+                    </div>
+                    <div class="col-12 d-flex gap-4">
+                        <div class="form-check"><input asp-for="IsBestSeller" class="form-check-input" /><label asp-for="IsBestSeller" class="form-check-label">Best Seller</label></div>
+                        <div class="form-check"><input asp-for="IsGift" class="form-check-input" /><label asp-for="IsGift" class="form-check-label">Quà tặng</label></div>
+                        <div class="form-check"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Đang bán</label></div>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-adm-primary px-4">Lưu thay đổi</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right Column: Image Preview + Multi-Variant Manager -->
+    <div class="col-lg-5 d-flex flex-column gap-3">
+        <div class="adm-card p-3 text-center">
+            <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid rounded-3" style="max-height:180px;object-fit:contain;" />
+        </div>
+
+        <div class="adm-card p-4">
+            <h6 class="fw-bold mb-3">Quản lý Quy cách &amp; Tồn kho (@Model.ExistingVariants.Count)</h6>
+            @foreach (var v in Model.ExistingVariants)
+            {
+                <div class="border rounded-3 p-3 mb-2 bg-light">
+                    <form asp-action="UpdateVariant" method="post" class="row g-2 align-items-end">
+                        <input type="hidden" name="id" value="@v.Id" />
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <div class="col-12">
+                            <label class="small text-muted">Quy cách</label>
+                            <input type="text" name="weightOrSize" value="@v.WeightOrSize" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-4">
+                            <label class="small text-muted">Giá gốc</label>
+                            <input type="number" name="originalPrice" value="@v.OriginalPrice" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-4">
+                            <label class="small text-muted">Giá KM</label>
+                            <input type="number" name="salePrice" value="@v.SalePrice" class="form-control form-control-sm" />
+                        </div>
+                        <div class="col-4">
+                            <label class="small text-muted">Tồn kho</label>
+                            <input type="number" name="stockQuantity" value="@v.StockQuantity" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-12 d-flex justify-content-between mt-2">
+                            <button type="submit" class="btn btn-sm btn-primary">Cập nhật</button>
+                        </div>
+                    </form>
+                    <form asp-action="DeleteVariant" method="post" class="mt-1 text-end" onsubmit="return confirm('Xóa quy cách này?');">
+                        <input type="hidden" name="id" value="@v.Id" />
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">Xóa quy cách</button>
+                    </form>
+                </div>
+            }
+
+            <hr />
+            <h6 class="fw-bold small text-uppercase text-muted mb-2">+ Thêm quy cách mới</h6>
+            <form asp-action="AddVariant" method="post" class="row g-2">
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <div class="col-12"><input type="text" name="weightOrSize" class="form-control form-control-sm" placeholder="VD: Thùng 2kg Quà Tặng" required /></div>
+                <div class="col-4"><input type="number" name="originalPrice" class="form-control form-control-sm" placeholder="Giá gốc" required /></div>
+                <div class="col-4"><input type="number" name="salePrice" class="form-control form-control-sm" placeholder="Giá KM" /></div>
+                <div class="col-4"><input type="number" name="stockQuantity" value="20" class="form-control form-control-sm" placeholder="Kho" /></div>
+                <div class="col-12"><button type="submit" class="btn btn-adm-primary btn-sm w-100">Thêm quy cách</button></div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,61 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Quản lý Đơn hàng";
+    string st = ViewBag.CurrentStatus ?? "";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Index" class="adm-pill-tab @(st == "" ? "active" : "")">Tất cả (@ViewBag.CountAll)</a>
+        <a asp-action="Index" asp-route-status="Pending" class="adm-pill-tab @(st == "Pending" ? "active" : "")">Chờ duyệt (@ViewBag.CountPending)</a>
+        <a asp-action="Index" asp-route-status="Confirmed" class="adm-pill-tab @(st == "Confirmed" ? "active" : "")">Đã xác nhận (@ViewBag.CountConfirmed)</a>
+        <a asp-action="Index" asp-route-status="Shipping" class="adm-pill-tab @(st == "Shipping" ? "active" : "")">Đang giao (@ViewBag.CountShipping)</a>
+        <a asp-action="Index" asp-route-status="Completed" class="adm-pill-tab @(st == "Completed" ? "active" : "")">Hoàn thành (@ViewBag.CountCompleted)</a>
+        <a asp-action="Index" asp-route-status="Cancelled" class="adm-pill-tab @(st == "Cancelled" ? "active" : "")">Đã hủy (@ViewBag.CountCancelled)</a>
+    </div>
+    <div class="d-flex gap-2">
+        <form method="get" class="d-flex gap-1">
+            <input type="hidden" name="status" value="@st" />
+            <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control form-control-sm" placeholder="Mã đơn, tên, SĐT..." />
+            <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-search"></i></button>
+        </form>
+        <a asp-action="ExportCsv" class="btn btn-success btn-sm text-nowrap"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Xuất CSV</a>
+    </div>
+</div>
+
+<div class="adm-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table adm-table mb-0">
+            <thead>
+                <tr><th>Mã đơn</th><th>Khách hàng</th><th>Chi nhánh</th><th>Thanh toán</th><th>Tổng tiền</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Không có đơn hàng nào khớp bộ lọc.</td></tr>
+                }
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-bold" style="color:#5B377F;">@o.OrderCode</div>
+                            <small class="text-muted">@o.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                        </td>
+                        <td>@o.CustomerName<br /><small class="text-muted">@o.Phone</small></td>
+                        <td class="small">@(o.Store?.Name ?? "Hệ thống")</td>
+                        <td>
+                            <div class="small fw-semibold">@o.PaymentMethod</div>
+                            <span class="badge @(o.PaymentStatus == "Paid" ? "bg-success" : o.PaymentStatus == "Failed" ? "bg-danger" : "bg-warning text-dark")">@o.PaymentStatus</span>
+                        </td>
+                        <td class="fw-bold text-danger">@o.TotalAmount.ToString("N0")₫</td>
+                        <td><span class="badge bg-info-subtle text-dark border">@o.Status</span></td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-primary">Xử lý</a>
+                            <a asp-action="Print" asp-route-id="@o.Id" target="_blank" class="btn btn-sm btn-outline-secondary" title="In hóa đơn"><i class="bi bi-printer"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

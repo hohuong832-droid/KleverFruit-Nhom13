@@ -1,0 +1,74 @@
+@model List<Voucher>
+@{ ViewData["Title"] = "Quản lý Mã giảm giá (Voucher)"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="small text-muted">Tổng cộng <strong>@Model.Count</strong> mã khuyến mãi</span>
+    <a asp-action="Create" class="btn btn-adm-primary btn-sm px-3"><i class="bi bi-plus-lg me-1"></i> Tạo mã giảm giá</a>
+</div>
+
+<div class="adm-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table adm-table mb-0">
+            <thead>
+                <tr>
+                    <th>Mã Voucher</th>
+                    <th>Mức giảm</th>
+                    <th>Đơn tối thiểu</th>
+                    <th>Lượt dùng</th>
+                    <th>Hạn sử dụng</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model)
+                {
+                    var isExpired = v.ExpiryDate < DateTime.Now;
+                    var isOut = v.UsedCount >= v.UsageLimit;
+                    <tr>
+                        <td>
+                            <div class="fw-bold" style="color:#5B377F;"><code>@v.Code</code></div>
+                            <small class="text-muted">@v.Title</small>
+                        </td>
+                        <td class="fw-bold text-danger">
+                            @if (v.DiscountType == "Percent")
+                            {
+                                <span>-@v.DiscountValue%</span>
+                                @if (v.MaxDiscountAmount.HasValue)
+                                {
+                                    <br /><small class="text-muted fw-normal">Tối đa @v.MaxDiscountAmount.Value.ToString("N0")₫</small>
+                                }
+                            }
+                            else
+                            {
+                                <span>-@v.DiscountValue.ToString("N0")₫</span>
+                            }
+                        </td>
+                        <td>@v.MinOrderAmount.ToString("N0")₫</td>
+                        <td>
+                            <span class="fw-semibold">@v.UsedCount / @v.UsageLimit</span>
+                            @if (isOut) { <span class="badge bg-danger ms-1">Hết lượt</span> }
+                        </td>
+                        <td class="small @(isExpired ? "text-danger fw-semibold" : "text-muted")">
+                            @v.ExpiryDate.ToString("dd/MM/yyyy")
+                            @if (isExpired) { <div>(Đã hết hạn)</div> }
+                        </td>
+                        <td>
+                            <form asp-action="ToggleActive" asp-route-id="@v.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm @(v.IsActive ? "btn-outline-success" : "btn-outline-secondary")" style="font-size:11px;">
+                                    @(v.IsActive ? "Đang bật" : "Tạm tắt")
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+                            <form asp-action="Delete" asp-route-id="@v.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa mã giảm giá này?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

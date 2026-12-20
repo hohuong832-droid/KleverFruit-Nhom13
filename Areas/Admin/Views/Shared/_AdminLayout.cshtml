@@ -1,0 +1,206 @@
+@inject KleverFruitMVC.Data.AppDbContext Db
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var pendingCount = Db.Orders.Count(o => o.Status == "Pending");
+    var chatPending = Db.ChatMessages.Count(c => !c.IsResolved);
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Klever Fruit Admin</title>
+    <link rel="icon" type="image/png" href="~/favicon.png?v=4" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="adm-shell">
+        <!-- Sidebar Pro (Forest Green + 3-Peach Logo + Collapsible) -->
+        <aside class="adm-sidebar" id="admSidebar">
+            <div class="adm-brand">
+                <img src="/images/logo-apple-white.png" alt="Klever Fruit" class="adm-brand-img" />
+                <div class="adm-brand-text">
+                    <div class="fw-bold lh-sm text-white" style="font-size:14.5px;letter-spacing:.4px;">KLEVER FRUIT</div>
+                    <div style="font-size:11px;color:#9CC0A6;">Admin Workspace</div>
+                </div>
+            </div>
+
+            <div class="adm-nav-group">Tổng quan</div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "Dashboard" ? "active" : "")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" title="Bảng điều khiển">
+                        <i class="bi bi-grid-1x2-fill"></i> <span class="adm-lbl">Bảng điều khiển</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="adm-nav-group">Bán hàng</div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "Orders" ? "active" : "")" asp-area="Admin" asp-controller="Orders" asp-action="Index" title="Đơn hàng">
+                        <i class="bi bi-bag-check-fill"></i>
+                        <span class="adm-lbl flex-grow-1">Đơn hàng</span>
+                        @if (pendingCount > 0)
+                        {
+                            <span class="adm-pill-badge">@pendingCount</span>
+                        }
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "Vouchers" ? "active" : "")" asp-area="Admin" asp-controller="Vouchers" asp-action="Index" title="Mã giảm giá">
+                        <i class="bi bi-ticket-perforated-fill"></i> <span class="adm-lbl">Mã giảm giá</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "Chats" ? "active" : "")" asp-area="Admin" asp-controller="Chats" asp-action="Index" title="Hộp thư Chat">
+                        <i class="bi bi-chat-dots-fill"></i>
+                        <span class="adm-lbl flex-grow-1">Hộp thư Chat</span>
+                        @if (chatPending > 0)
+                        {
+                            <span class="adm-pill-badge">@chatPending</span>
+                        }
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "Reviews" ? "active" : "")" asp-area="Admin" asp-controller="Reviews" asp-action="Index" title="Đánh giá">
+                        <i class="bi bi-star-fill"></i> <span class="adm-lbl">Đánh giá SP</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="adm-nav-group">Kho &amp; Sản phẩm</div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "Products" ? "active" : "")" asp-area="Admin" asp-controller="Products" asp-action="Index" title="Sản phẩm">
+                        <i class="bi bi-box-seam-fill"></i> <span class="adm-lbl">Sản phẩm &amp; Kho</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "Categories" ? "active" : "")" asp-area="Admin" asp-controller="Categories" asp-action="Index" title="Danh mục">
+                        <i class="bi bi-tags-fill"></i> <span class="adm-lbl">Danh mục</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "Origins" ? "active" : "")" asp-area="Admin" asp-controller="Origins" asp-action="Index" title="Xuất xứ">
+                        <i class="bi bi-globe-asia-australia"></i> <span class="adm-lbl">Xuất xứ</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "Inventory" ? "active" : "")" asp-area="Admin" asp-controller="Inventory" asp-action="Index" title="Nhật ký Kho">
+                        <i class="bi bi-clipboard-data-fill"></i> <span class="adm-lbl">Nhật ký Kho</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="adm-nav-group">Nội dung &amp; Hệ thống</div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "Banners" ? "active" : "")" asp-area="Admin" asp-controller="Banners" asp-action="Index" title="Banner">
+                        <i class="bi bi-images"></i> <span class="adm-lbl">Banner &amp; Slider</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "Posts" ? "active" : "")" asp-area="Admin" asp-controller="Posts" asp-action="Index" title="Tin tức">
+                        <i class="bi bi-newspaper"></i> <span class="adm-lbl">Tin tức &amp; Bài viết</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "Stores" ? "active" : "")" asp-area="Admin" asp-controller="Stores" asp-action="Index" title="Cửa hàng">
+                        <i class="bi bi-shop-window"></i> <span class="adm-lbl">Chi nhánh cửa hàng</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "Users" ? "active" : "")" asp-area="Admin" asp-controller="Users" asp-action="Index" title="Người dùng">
+                        <i class="bi bi-people-fill"></i> <span class="adm-lbl">Khách hàng &amp; Quyền</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="mt-auto p-3 border-top" style="border-color:rgba(255,255,255,.08)!important;">
+                <a class="btn btn-outline-light btn-sm w-100 adm-store-btn" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-box-arrow-up-right"></i> <span class="adm-lbl ms-1">Trang bán hàng</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="adm-main">
+            <header class="adm-topbar">
+                <div class="d-flex align-items-center gap-3 flex-grow-1">
+                    <button type="button" id="admToggleSidebar" class="adm-icon-btn" title="Thu gọn / Mở rộng menu">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <h5 class="mb-0 fw-bold text-truncate" style="font-size:17px;">@ViewData["Title"]</h5>
+                    <form asp-area="Admin" asp-controller="Orders" asp-action="Index" method="get" class="adm-quick-search d-none d-md-flex ms-2">
+                        <i class="bi bi-search text-muted"></i>
+                        <input type="text" name="keyword" placeholder="Tìm nhanh mã đơn KF..., tên khách..." />
+                    </form>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <a asp-area="" asp-controller="Home" asp-action="Index" class="adm-store-pill d-none d-lg-inline-flex">
+                        <i class="bi bi-box-arrow-up-right"></i> Xem cửa hàng
+                    </a>
+                    <a asp-area="Admin" asp-controller="Orders" asp-action="Index" asp-route-status="Pending" class="adm-icon-btn position-relative" title="Đơn chờ xác nhận">
+                        <i class="bi bi-bell"></i>
+                        @if (pendingCount > 0)
+                        {
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill" style="background:#D94F3D;font-size:10px;">@pendingCount</span>
+                        }
+                    </a>
+                    <div class="dropdown">
+                        <button class="adm-avatar-pill dropdown-toggle" data-bs-toggle="dropdown">
+                            <span class="adm-avatar">AD</span>
+                            <span class="small fw-semibold d-none d-sm-inline">@User.Identity?.Name</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">
+                            <li><a class="dropdown-item small py-2" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-shop me-2 text-success"></i>Trang bán hàng</a></li>
+                            <li><hr class="dropdown-divider my-1" /></li>
+                            <li>
+                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="dropdown-item small py-2 text-danger"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <div class="adm-content">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm small rounded-3">
+                        <i class="bi bi-check-circle-fill me-1"></i> @TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm small rounded-3">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i> @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            const sb = document.getElementById('admSidebar');
+            const btn = document.getElementById('admToggleSidebar');
+            if (sb && localStorage.getItem('kf_adm_sb') === '1') sb.classList.add('collapsed');
+            btn?.addEventListener('click', () => {
+                sb?.classList.toggle('collapsed');
+                localStorage.setItem('kf_adm_sb', sb?.classList.contains('collapsed') ? '1' : '0');
+            });
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

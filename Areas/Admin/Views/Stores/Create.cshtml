@@ -1,0 +1,17 @@
+@model Store
+@{ ViewData["Title"] = "Thêm chi nhánh"; }
+<h3 class="fw-bold mb-3">Thêm chi nhánh cửa hàng</h3>
+<div class="card border-0 shadow-sm p-4" style="max-width: 540px;">
+    <form asp-action="Create" method="post">
+        <div class="mb-3"><label asp-for="Name" class="form-label fw-semibold"></label><input asp-for="Name" class="form-control" required /></div>
+        <div class="mb-3">
+            <label asp-for="City" class="form-label fw-semibold"></label>
+            <select asp-for="City" class="form-select"><option>Hà Nội</option><option>TP. Hồ Chí Minh</option></select>
+        </div>
+        <div class="mb-3"><label asp-for="District" class="form-label fw-semibold"></label><input asp-for="District" class="form-control" required /></div>
+        <div class="mb-3"><label asp-for="Address" class="form-label fw-semibold"></label><input asp-for="Address" class="form-control" required /></div>
+        <div class="mb-3"><label asp-for="Phone" class="form-label fw-semibold"></label><input asp-for="Phone" class="form-control" /></div>
+        <button type="submit" class="btn btn-primary">Lưu chi nhánh</button>
+        <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+    </form>
+</div>

@@ -1,0 +1,187 @@
+@model Order
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quét mã qua App Ngân hàng / Ví điện tử - VNPAY-QR</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            color: #222;
+        }
+        .vnp-wrap { max-width: 880px; margin: 24px auto 48px; padding: 0 14px; }
+        .vnp-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 13.5px; }
+        .vnp-back { color: #333; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+        .vnp-back-circle { width: 24px; height: 24px; border-radius: 50%; background: #222; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+        .vnp-card { background: #fff; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); overflow: hidden; }
+        .vnp-header { padding: 18px 26px; border-bottom: 1px solid #eef0f3; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .vnp-timer-box { background: #1e293b; color: #fff; font-weight: 700; font-size: 15px; padding: 5px 9px; border-radius: 5px; min-width: 34px; text-align: center; display: inline-block; }
+        .vnp-alert { background: #fff7e6; border: 1px solid #ffe4b5; color: #9a5b13; border-radius: 6px; padding: 12px 16px; font-size: 13px; }
+        .vnp-info-panel { background: #f8fafc; border-radius: 8px; padding: 22px; height: 100%; }
+        .vnp-info-label { font-size: 12.5px; color: #64748b; margin-bottom: 2px; }
+        .vnp-info-val { font-size: 14px; font-weight: 600; color: #1e293b; margin-bottom: 14px; word-break: break-word; }
+        .vnp-amount { font-size: 22px; font-weight: 700; color: #005baa; margin-bottom: 16px; }
+        .vnp-qr-frame {
+            display: inline-block;
+            position: relative;
+            padding: 14px;
+            border: 2px solid #005baa;
+            border-radius: 6px;
+            background: #fff;
+        }
+        .vnp-qr-caption { color: #005baa; font-style: italic; font-weight: 600; font-size: 13px; margin-top: 6px; }
+        .vnp-bank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 10px; }
+        .vnp-bank-tile {
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 10px 6px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            background: #fff;
+            color: #1e293b;
+        }
+    </style>
+</head>
+<body>
+    <div class="vnp-wrap">
+        <!-- Top Back + Language -->
+        <div class="vnp-topbar">
+            <a asp-action="Checkout" class="vnp-back">
+                <span class="vnp-back-circle"><i class="bi bi-chevron-left"></i></span>
+                <span>Quay lại</span>
+            </a>
+            <div class="d-flex align-items-center gap-2">
+                <svg width="24" height="16" viewBox="0 0 30 20"><rect width="30" height="20" fill="#da251d" rx="2"/><polygon points="15,4 16.5,8.6 21.3,8.6 17.4,11.4 18.9,16 15,13.2 11.1,16 12.6,11.4 8.7,8.6 13.5,8.6" fill="#ff0"/></svg>
+                <span class="fw-semibold">Vi</span>
+            </div>
+        </div>
+
+        <div class="vnp-card">
+            <!-- Header: VNPAY-QR Logo + Countdown -->
+            <div class="vnp-header">
+                <div class="d-flex align-items-center gap-2">
+                    <svg width="34" height="34" viewBox="0 0 32 32" fill="none">
+                        <path d="M5 14.5L13.5 6L19 11.5L10.5 20L5 14.5Z" fill="#005BAA"/>
+                        <path d="M12.5 20L21 11.5L26.5 17L18 25.5L12.5 20Z" fill="#ED1C24"/>
+                    </svg>
+                    <div style="line-height:1.1;">
+                        <div style="font-size:10px;color:#005baa;font-weight:700;">CỔNG THANH TOÁN</div>
+                        <div style="font-size:17px;font-weight:900;letter-spacing:-0.3px;">
+                            <span style="color:#ed1c24;">VN</span><span style="color:#005baa;">PAY</span><sup style="color:#ed1c24;font-size:10px;">QR</sup>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2 small">
+                    <span class="text-muted">Giao dịch hết hạn sau</span>
+                    <span id="qrMin" class="vnp-timer-box">15</span>
+                    <span class="fw-bold">:</span>
+                    <span id="qrSec" class="vnp-timer-box">00</span>
+                </div>
+            </div>
+
+            <div class="p-4">
+                <!-- Orange Warning Notice -->
+                <div class="vnp-alert mb-4">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Quý khách vui lòng không tắt trình duyệt cho đến khi nhận được kết quả giao dịch trên website. Trường hợp đã thanh toán nhưng chưa nhận kết quả giao dịch, vui lòng bấm xác nhận bên dưới để hoàn tất.
+                </div>
+
+                <!-- Main 2-Column Content -->
+                <div class="row g-4 align-items-stretch">
+                    <div class="col-md-5">
+                        <div class="vnp-info-panel">
+                            <h5 class="fw-bold pb-3 mb-3 border-bottom" style="font-size:18px;">Thông tin đơn hàng</h5>
+
+                            <div class="vnp-info-label">Số tiền thanh toán</div>
+                            <div class="vnp-amount">@Model.TotalAmount.ToString("N0")<sup style="font-size:12px;">VND</sup></div>
+
+                            <div class="vnp-info-label">Giá trị đơn hàng</div>
+                            <div class="vnp-info-val">@Model.TotalAmount.ToString("N0")<sup style="font-size:10px;">VND</sup></div>
+
+                            <div class="vnp-info-label">Phí giao dịch</div>
+                            <div class="vnp-info-val">0<sup style="font-size:10px;">VND</sup></div>
+
+                            <div class="vnp-info-label">Mã đơn hàng</div>
+                            <div class="vnp-info-val">@Model.OrderCode</div>
+
+                            <div class="vnp-info-label">Nội dung giao dịch</div>
+                            <div class="vnp-info-val mb-2">Thanh toan @Model.OrderCode</div>
+
+                            <div class="vnp-info-label">Tài khoản thụ hưởng</div>
+                            <div class="vnp-info-val mb-0">@ViewBag.BankName — @ViewBag.AccountNo</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-7 text-center d-flex flex-column justify-content-center align-items-center">
+                        <h5 class="fw-semibold mb-2">Quét mã qua App Ngân hàng/ Ví điện tử</h5>
+                        <div class="small text-primary mb-3"><i class="bi bi-info-circle-fill me-1"></i>Hướng dẫn thanh toán</div>
+
+                        <div class="vnp-qr-frame mb-3">
+                            <div class="fw-black mb-1" style="font-size:14px;font-weight:900;">
+                                <span style="color:#ed1c24;">VN</span><span style="color:#005baa;">PAY</span><sup style="color:#ed1c24;font-size:9px;">QR</sup>
+                            </div>
+                            <img src="@ViewBag.QrImageUrl" alt="QR Thanh toán @Model.OrderCode" style="width:220px;height:220px;object-fit:contain;" />
+                            <div class="vnp-qr-caption">Scan to Pay</div>
+                        </div>
+
+                        <div class="d-flex flex-column gap-2 w-100" style="max-width:260px;">
+                            <form asp-action="ConfirmQrPayment" method="post">
+                                <input type="hidden" name="code" value="@Model.OrderCode" />
+                                <button type="submit" class="btn btn-primary w-100 fw-semibold py-2" style="background:#005baa;border-color:#005baa;">
+                                    Tôi đã quét mã &amp; thanh toán
+                                </button>
+                            </form>
+                            <a asp-action="OrderSuccess" asp-route-code="@Model.OrderCode" class="btn btn-light border text-muted w-100 py-2">
+                                Hủy thanh toán
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Supported Banks Grid (matching Screenshot 174809.jpg) -->
+                <div class="mt-5 pt-4 border-top">
+                    <div class="small fw-semibold text-muted mb-3">Danh sách đơn vị hỗ trợ thanh toán VNPAY-QR &amp; VietQR</div>
+                    <div class="vnp-bank-grid">
+                        <div class="vnp-bank-tile" style="color:#006838;">Vietcombank</div>
+                        <div class="vnp-bank-tile" style="color:#005baa;">BIDV</div>
+                        <div class="vnp-bank-tile" style="color:#0056a4;">VietinBank</div>
+                        <div class="vnp-bank-tile" style="color:#ae1c3e;">AGRIBANK</div>
+                        <div class="vnp-bank-tile" style="color:#ed1c24;">TECHCOMBANK</div>
+                        <div class="vnp-bank-tile" style="color:#141ed2;">MB Bank</div>
+                        <div class="vnp-bank-tile" style="color:#008744;">VPBank</div>
+                        <div class="vnp-bank-tile" style="color:#6d28d9;">TPBank</div>
+                        <div class="vnp-bank-tile" style="color:#00529b;">ACB</div>
+                        <div class="vnp-bank-tile" style="color:#f58220;">SHB</div>
+                        <div class="vnp-bank-tile" style="color:#0066b3;">Sacombank</div>
+                        <div class="vnp-bank-tile" style="color:#005baa;">VIB</div>
+                        <div class="vnp-bank-tile" style="color:#b91c1c;">HDBank</div>
+                        <div class="vnp-bank-tile" style="color:#0072bc;">NCB</div>
+                        <div class="vnp-bank-tile" style="color:#047857;">OCB</div>
+                        <div class="vnp-bank-tile" style="color:#dc2626;">Viettel Money</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let totalSec = 15 * 60;
+        const mEl = document.getElementById('qrMin');
+        const sEl = document.getElementById('qrSec');
+        setInterval(() => {
+            if (totalSec <= 0) return;
+            totalSec--;
+            mEl.textContent = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            sEl.textContent = String(totalSec % 60).padStart(2, '0');
+        }, 1000);
+    </script>
+</body>
+</html>

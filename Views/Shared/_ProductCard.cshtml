@@ -1,0 +1,81 @@
+@model Product
+@{
+    var firstVariant = Model.Variants.OrderBy(v => v.EffectivePrice).FirstOrDefault();
+    var totalStock = Model.Variants.Sum(v => v.StockQuantity);
+    var isOutOfStock = firstVariant == null || totalStock <= 0;
+    var minPrice = Model.MinPrice;
+    var maxPrice = Model.MaxPrice;
+    var origPrice = firstVariant?.OriginalPrice ?? 0;
+    var discount = Model.MaxDiscountPercent;
+    var hoverImg = !string.IsNullOrWhiteSpace(Model.HoverImageUrl)
+        ? Model.HoverImageUrl
+        : (Model.IsGift
+            ? "https://cdn.hstatic.net/products/200001193544/di-kem-san-pham-klever-fruit-chua-vat_cc9f5d93347a4dd09337a262cc33ba9b_34b9634e881749f096f3bac6276e5695_master.jpg"
+            : "https://cdn.hstatic.net/products/200000528965/nho-golden-shine-muscat-doc-quyen-tai-klever-fruit_2b9433c3cb094a0292914f45b66c2996_master.jpg");
+    if (hoverImg == Model.ImageUrl)
+        hoverImg = "https://cdn.hstatic.net/products/200000528965/gio-trai-cay-dep-chuc-mung_7552bd1808be4fcd89600645fdbd4f16_master.jpg";
+}
+<div class="kf-retail-card h-100 d-flex flex-column bg-white">
+    <div class="kf-card-img-wrap position-relative">
+        @if (discount > 0)
+        {
+            <span class="kf-discount-tag">-@discount%</span>
+        }
+        @if (isOutOfStock)
+        {
+            <span class="kf-soldout-tag @(discount > 0 ? "has-discount" : "")">Hết hàng</span>
+        }
+        <a asp-controller="Product" asp-action="Details" asp-route-id="@Model.Id" class="d-block w-100 h-100 position-relative">
+            <img src="@Model.ImageUrl" alt="@Model.Name" class="kf-retail-img kf-retail-img-main" loading="lazy" />
+            <img src="@hoverImg" alt="@Model.Name" class="kf-retail-img kf-retail-img-hover" loading="lazy" />
+        </a>
+    </div>
+    <div class="pt-2 pb-1 px-1 text-center d-flex flex-column flex-grow-1">
+        @if (!Model.IsGift && Model.Category?.CategoryType != "Daily") { <div class="kf-origin-label" data-i18n-origin="@(Model.Origin?.Name?.ToUpper() ?? "NHẬP KHẨU")">@(Model.Origin?.Name?.ToUpper() ?? "NHẬP KHẨU")</div> }
+        <h6 class="kf-retail-title my-1">
+            <a asp-controller="Product" asp-action="Details" asp-route-id="@Model.Id" class="text-decoration-none text-dark">
+                @Model.Name
+            </a>
+        </h6>
+        <div class="mt-auto">
+            <div class="kf-retail-price mb-2">
+                @if (minPrice == maxPrice)
+                {
+                    <span class="@(discount > 0 ? "text-danger" : "text-dark") fw-bold">@minPrice.ToString("N0")₫</span>
+                }
+                else
+                {
+                    <span class="@(discount > 0 ? "text-danger" : "text-dark") fw-bold">@minPrice.ToString("N0")₫ - @maxPrice.ToString("N0")₫</span>
+                }
+                @if (discount > 0 && origPrice > minPrice)
+                {
+                    <span class="kf-old-price ms-1">@origPrice.ToString("N0")₫</span>
+                }
+            </div>
+            @if (isOutOfStock)
+            {
+                <button type="button" class="btn kf-btn-buy kf-btn-soldout w-100" disabled>
+                    <i class="bi bi-bag me-1"></i> <span data-i18n="soldout_btn">HẾT HÀNG</span>
+                </button>
+            }
+            else
+            {
+                <div class="kf-card-action" data-product-id="@Model.Id" data-variant-id="@firstVariant!.Id">
+                    <button type="button" class="btn kf-btn-buy w-100 btn-open-quickview" data-product-id="@Model.Id" data-variant-id="@firstVariant.Id">
+                        <i class="bi bi-bag me-1"></i> <span data-i18n="buy_btn">CHỌN MUA</span>
+                    </button>
+                    <div class="kf-inline-qty d-none align-items-center justify-content-center gap-2">
+                        <div class="kf-qty-pill d-inline-flex align-items-center">
+                            <button type="button" class="kf-qty-btn btn-qty-minus" aria-label="Giảm">−</button>
+                            <span class="kf-qty-val">1</span>
+                            <button type="button" class="kf-qty-btn btn-qty-plus" aria-label="Tăng">+</button>
+                        </div>
+                        <a asp-controller="Cart" asp-action="Index" class="kf-qty-bag" title="Xem giỏ hàng">
+                            <i class="bi bi-bag"></i>
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

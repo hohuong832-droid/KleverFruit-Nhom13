@@ -1,0 +1,15 @@
+@model Store
+@{ ViewData["Title"] = "Sửa chi nhánh"; }
+<div class="adm-card p-4" style="max-width:560px;">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div class="mb-3"><label asp-for="Name" class="form-label small fw-bold"></label><input asp-for="Name" class="form-control" required /></div>
+        <div class="mb-3"><label asp-for="City" class="form-label small fw-bold"></label><select asp-for="City" class="form-select"><option>Hà Nội</option><option>TP. Hồ Chí Minh</option></select></div>
+        <div class="mb-3"><label asp-for="District" class="form-label small fw-bold"></label><input asp-for="District" class="form-control" required /></div>
+        <div class="mb-3"><label asp-for="Address" class="form-label small fw-bold"></label><input asp-for="Address" class="form-control" required /></div>
+        <div class="mb-3"><label asp-for="Phone" class="form-label small fw-bold"></label><input asp-for="Phone" class="form-control" /></div>
+        <div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Đang hoạt động</label></div>
+        <button type="submit" class="btn btn-adm-primary">Lưu thay đổi</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+    </form>
+</div>

@@ -1,0 +1,19 @@
+@model Order
+@{
+    ViewData["Title"] = "Thanh toán VNPay thất bại";
+}
+<div class="container my-5 text-center">
+    <div class="card border-0 shadow-sm p-5 mx-auto" style="max-width: 640px;">
+        <i class="bi bi-x-circle-fill text-danger display-2"></i>
+        <h2 class="fw-bold mt-3">Thanh toán chưa hoàn tất</h2>
+        <p class="text-muted">Đơn hàng <strong>@Model.OrderCode</strong> chưa được thanh toán thành công qua VNPay.</p>
+        <div class="alert alert-danger small">@ViewBag.Message</div>
+        <div class="d-flex justify-content-center gap-2 mt-3">
+            <form asp-action="RetryVnPay" method="post">
+                <input type="hidden" name="code" value="@Model.OrderCode" />
+                <button type="submit" class="btn kf-btn-primary"><i class="bi bi-arrow-repeat me-1"></i> Thanh toán lại qua VNPay</button>
+            </form>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Về trang chủ</a>
+        </div>
+    </div>
+</div>

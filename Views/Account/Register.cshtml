@@ -1,0 +1,59 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+<div class="container my-5 py-3">
+    <div class="kf-auth-wrap mx-auto">
+        <div class="kf-auth-tabs text-center mb-4">
+            <a asp-action="Login" class="kf-auth-tab" data-i18n="login">Đăng nhập</a>
+            <span class="kf-auth-sep">|</span>
+            <a asp-action="Register" class="kf-auth-tab active" data-i18n="register">Đăng ký</a>
+        </div>
+
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+            <div class="mb-3">
+                <input asp-for="FullName" class="form-control kf-auth-input" placeholder="Nhập họ và tên của bạn" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <input asp-for="PhoneNumber" class="form-control kf-auth-input" placeholder="Nhập số điện thoại" />
+                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <input asp-for="Email" class="form-control kf-auth-input" placeholder="Nhập địa chỉ email" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <input asp-for="Password" class="form-control kf-auth-input" placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <input asp-for="ConfirmPassword" class="form-control kf-auth-input" placeholder="Xác nhận lại mật khẩu" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <button type="submit" class="btn kf-auth-submit text-uppercase">ĐĂNG KÝ TÀI KHOẢN</button>
+            </div>
+
+            <div class="row g-2">
+                <div class="col-sm-6">
+                    <button type="button" class="btn kf-social-btn kf-social-fb w-100" onclick="alert('Đăng nhập Facebook OAuth cần cấu hình AppId/AppSecret trong Program.cs.')">
+                        <i class="bi bi-facebook me-2"></i> Facebook
+                    </button>
+                </div>
+                <div class="col-sm-6">
+                    <button type="button" class="btn kf-social-btn kf-social-gg w-100" onclick="alert('Đăng nhập Google OAuth cần cấu hình ClientId/ClientSecret trong Program.cs.')">
+                        <i class="bi bi-google me-2"></i> Google
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

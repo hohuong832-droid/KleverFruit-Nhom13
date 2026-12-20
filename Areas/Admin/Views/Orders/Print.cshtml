@@ -1,0 +1,69 @@
+@model Order
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Hóa đơn @Model.OrderCode — Klever Fruit</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #111; }
+        .inv-box { max-width: 780px; margin: 24px auto; padding: 32px; border: 1px solid #ddd; }
+        @@media print { .no-print { display: none !important; } .inv-box { border: none; margin: 0; padding: 0; } }
+    </style>
+</head>
+<body>
+    <div class="inv-box">
+        <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
+            <div>
+                <h4 class="fw-bold mb-1" style="color:#5B377F;">KLEVER FRUIT</h4>
+                <div class="small text-muted">Hệ thống Trái Cây Nhập Khẩu &amp; Giỏ Quà Cao Cấp</div>
+                <div class="small text-muted">Hotline: 1900 63 38 83 &bull; Website: kleverfruits.com.vn</div>
+            </div>
+            <div class="text-end">
+                <h5 class="fw-bold mb-1">HÓA ĐƠN BÁN HÀNG</h5>
+                <div class="small">Mã đơn: <strong>@Model.OrderCode</strong></div>
+                <div class="small">Ngày: @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+            </div>
+        </div>
+        <div class="row small mb-4">
+            <div class="col-6">
+                <div><strong>Khách hàng:</strong> @Model.CustomerName</div>
+                <div><strong>SĐT:</strong> @Model.Phone</div>
+                <div><strong>Địa chỉ:</strong> @Model.ShippingAddress</div>
+            </div>
+            <div class="col-6 text-end">
+                <div><strong>Chi nhánh:</strong> @(Model.Store?.Name ?? "Klever Fruit")</div>
+                <div><strong>Thanh toán:</strong> @Model.PaymentMethod (@Model.PaymentStatus)</div>
+                <div><strong>Ghi chú:</strong> @(Model.Note ?? "-")</div>
+            </div>
+        </div>
+        <table class="table table-bordered small">
+            <thead class="table-light">
+                <tr><th>#</th><th>Tên sản phẩm</th><th>Quy cách</th><th class="text-center">SL</th><th class="text-end">Đơn giá</th><th class="text-end">Thành tiền</th></tr>
+            </thead>
+            <tbody>
+                @{ int idx = 1; }
+                @foreach (var item in Model.OrderItems)
+                {
+                    <tr>
+                        <td>@(idx++)</td>
+                        <td>@item.ProductName</td>
+                        <td>@item.VariantName</td>
+                        <td class="text-center">@item.Quantity</td>
+                        <td class="text-end">@item.UnitPrice.ToString("N0")₫</td>
+                        <td class="text-end fw-semibold">@((item.UnitPrice * item.Quantity).ToString("N0"))₫</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="text-end fs-5 fw-bold mt-3">Tổng cộng: @Model.TotalAmount.ToString("N0")₫</div>
+        <div class="text-center small text-muted mt-4 pt-3 border-top">
+            Cảm ơn Quý khách! Cam kết hoàn tiền &amp; đổi trả không lý do trong 48h.
+        </div>
+        <div class="text-center mt-4 no-print">
+            <button onclick="window.print()" class="btn btn-dark px-4">In hóa đơn</button>
+        </div>
+    </div>
+</body>
+</html>

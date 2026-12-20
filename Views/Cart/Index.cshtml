@@ -1,0 +1,160 @@
+@model List<CartItemViewModel>
+@{
+    ViewData["Title"] = "Giỏ hàng của bạn";
+    var total = Model.Sum(x => x.LineTotal);
+    var totalQty = Model.Sum(x => x.Quantity);
+}
+<div class="container my-4 pb-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-muted text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item active text-dark">Giỏ hàng (@totalQty)</li>
+        </ol>
+    </nav>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-warning small">@TempData["Error"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 border rounded-3 bg-white">
+            <i class="bi bi-bag-x display-3 text-muted"></i>
+            <p class="mt-3 text-muted">Giỏ hàng của bạn hiện đang trống.</p>
+            <a asp-controller="Product" asp-action="Index" class="btn kf-btn-purple px-4">Tiếp tục mua sắm</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4 align-items-start">
+            <!-- Left Column: Cart Items + Circular "Xóa" Badge on Thumbnail -->
+            <div class="col-lg-8">
+                <div class="bg-white border rounded-2 p-4">
+                    <h4 class="fw-bold mb-1" style="font-size:20px;">Giỏ hàng của bạn</h4>
+                    <p class="small text-muted mb-3">Bạn đang có <strong>@totalQty sản phẩm</strong> trong giỏ hàng</p>
+
+                    <div class="kf-cart-list border rounded-2">
+                        @foreach (var item in Model)
+                        {
+                            <div class="kf-cart-row d-flex align-items-center justify-content-between gap-3 p-3 border-bottom">
+                                <div class="d-flex align-items-center gap-3 flex-grow-1">
+                                    <!-- Thumbnail with Circular "Xóa" badge at top-left (exact match to image_9a3c88.jpg) -->
+                                    <div class="position-relative flex-shrink-0">
+                                        <form asp-action="Remove" method="post" class="m-0">
+                                            <input type="hidden" name="variantId" value="@item.VariantId" />
+                                            <button type="submit" class="kf-cart-remove-badge" title="Xóa sản phẩm">Xóa</button>
+                                        </form>
+                                        <img src="@item.ImageUrl" alt="@item.ProductName" class="kf-cart-thumb" />
+                                    </div>
+                                    <div>
+                                        <a asp-controller="Product" asp-action="Details" asp-route-id="@item.ProductId" class="fw-semibold text-dark text-decoration-none d-block" style="font-size:14.5px;">
+                                            @item.ProductName
+                                        </a>
+                                        <div class="small text-muted mb-1">@item.VariantName</div>
+                                        <div class="small text-muted">@item.UnitPrice.ToString("N0")₫</div>
+                                    </div>
+                                </div>
+
+                                <div class="text-end flex-shrink-0">
+                                    <div class="fw-bold mb-2" style="font-size:15px;">@item.LineTotal.ToString("N0")₫</div>
+                                    <div class="d-inline-flex align-items-center border rounded-1">
+                                        <form asp-action="UpdateQuantity" method="post" class="m-0">
+                                            <input type="hidden" name="variantId" value="@item.VariantId" />
+                                            <input type="hidden" name="quantity" value="@(item.Quantity - 1)" />
+                                            <button type="submit" class="kf-cart-qty-btn">−</button>
+                                        </form>
+                                        <span class="kf-cart-qty-num">@item.Quantity</span>
+                                        <form asp-action="UpdateQuantity" method="post" class="m-0">
+                                            <input type="hidden" name="variantId" value="@item.VariantId" />
+                                            <input type="hidden" name="quantity" value="@(item.Quantity + 1)" />
+                                            <button type="submit" class="kf-cart-qty-btn">+</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="mt-4">
+                        <label class="form-label small fw-bold">Ghi chú đơn hàng</label>
+                        <textarea class="form-control form-control-sm" rows="3" placeholder="Nhập ghi chú in thiệp, lời chúc hoặc yêu cầu giao hàng..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Thông tin đơn hàng + Khuyến mãi dành cho bạn -->
+            <div class="col-lg-4">
+                <!-- Box 1: Thông tin đơn hàng -->
+                <div class="bg-white border rounded-2 p-4 mb-3">
+                    <h5 class="fw-bold mb-3" style="font-size:18px;">Thông tin đơn hàng</h5>
+
+                    <div class="bg-light rounded-2 p-3 mb-3 small">
+                        <div class="row align-items-center">
+                            <div class="col-6">
+                                <div class="text-muted" style="font-size:11px;">THỜI GIAN GIAO HÀNG</div>
+                                <div class="fw-semibold kf-text-primary"><i class="bi bi-clock me-1"></i>Chọn thời gian</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input" type="radio" name="deliveryTime" id="dtNow" checked />
+                                    <label class="form-check-label" for="dtNow">Giao khi có hàng</label>
+                                </div>
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input" type="radio" name="deliveryTime" id="dtPick" />
+                                    <label class="form-check-label" for="dtPick">Chọn thời gian</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center border-top border-bottom py-3 mb-3">
+                        <span class="fw-bold">Tổng tiền:</span>
+                        <span class="fs-4 fw-bold text-danger">@total.ToString("N0")₫</span>
+                    </div>
+
+                    <ul class="small text-muted ps-3 mb-3 lh-base" style="font-size:12.5px;">
+                        <li class="mb-1">Có bất kì nhu cầu hỗ trợ như: in biển, viết thiệp... quý khách vui lòng note vào phần ghi chú, Klever Fruit sẽ hỗ trợ quý khách.</li>
+                        <li class="mb-1">Phí vận chuyển và mã giảm giá sẽ được áp dụng ở trang thanh toán.</li>
+                        <li>Quý khách vui lòng thanh toán VNPay hoặc Chuyển khoản để tối thiểu chi phí giao hàng.</li>
+                    </ul>
+
+                    <a asp-action="Checkout" class="btn kf-qv-add-btn w-100 d-flex align-items-center justify-content-center text-decoration-none">
+                        THANH TOÁN
+                    </a>
+                </div>
+
+                <!-- Box 2: Khuyến mãi dành cho bạn (dữ liệu thật từ bảng Vouchers trong SQL Server) -->
+                <div class="bg-white border rounded-2 p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0">Khuyến mãi dành cho bạn</h6>
+                        <div class="text-muted small"><i class="bi bi-arrow-left me-1"></i><i class="bi bi-arrow-right"></i></div>
+                    </div>
+                    @{
+                        var vouchers = ViewBag.ActiveVouchers as List<Voucher> ?? new List<Voucher>();
+                    }
+                    @foreach (var v in vouchers)
+                    {
+                        <div class="kf-promo-card d-flex gap-3 p-2 mb-2">
+                            <div class="kf-promo-icon flex-shrink-0">
+                                <i class="bi bi-ticket-perforated-fill fs-2 text-danger"></i>
+                                <span class="badge bg-danger" style="font-size:9px;">@(v.DiscountType == "Percent" ? $"-{v.DiscountValue}%" : $"-{v.DiscountValue / 1000:N0}K")</span>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold small mb-1">@v.Title</div>
+                                <div class="text-muted" style="font-size:11.5px;">@(v.Description ?? $"Đơn tối thiểu {v.MinOrderAmount:N0}₫")</div>
+                                <div class="d-flex justify-content-between align-items-end mt-2">
+                                    <div style="font-size:11px;">
+                                        <div class="text-muted">Mã: <strong class="text-dark">@v.Code</strong></div>
+                                        <div class="text-muted">HSD: @v.ExpiryDate.ToString("dd/MM/yyyy")</div>
+                                    </div>
+                                    <button type="button" class="btn kf-copy-voucher-btn" data-code="@v.Code">SAO CHÉP MÃ</button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

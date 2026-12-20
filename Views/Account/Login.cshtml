@@ -1,0 +1,64 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+<div class="container my-5 py-3">
+    <div class="kf-auth-wrap mx-auto">
+        <div class="kf-auth-tabs text-center mb-4">
+            <a asp-action="Login" class="kf-auth-tab active" data-i18n="login">Đăng nhập</a>
+            <span class="kf-auth-sep">|</span>
+            <a asp-action="Register" class="kf-auth-tab" data-i18n="register">Đăng ký</a>
+        </div>
+
+        <form asp-action="Login" method="post">
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+            <div class="mb-3">
+                <input asp-for="Email" class="form-control kf-auth-input" placeholder="Vui lòng nhập email của bạn" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <input asp-for="Password" class="form-control kf-auth-input" placeholder="Vui lòng nhập mật khẩu" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <p class="small text-muted mb-3" style="font-size:12.5px;">
+                This site is protected by reCAPTCHA and the Google
+                <a href="https://policies.google.com/privacy" target="_blank" class="text-primary text-decoration-none">Privacy Policy</a> and
+                <a href="https://policies.google.com/terms" target="_blank" class="text-primary text-decoration-none">Terms of Service</a> apply.
+            </p>
+
+            <div class="d-flex flex-wrap align-items-center gap-4 mb-4">
+                <button type="submit" class="btn kf-auth-submit text-uppercase" data-i18n="login">ĐĂNG NHẬP</button>
+                <div class="small lh-base">
+                    <div>Bạn chưa có tài khoản? <a asp-action="Register" class="text-info text-decoration-none">Đăng ký</a></div>
+                    <div>
+                        <label class="form-check-label text-muted">
+                            <input asp-for="RememberMe" class="form-check-input me-1" /> Ghi nhớ đăng nhập
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-2 mb-4">
+                <div class="col-sm-6">
+                    <button type="button" class="btn kf-social-btn kf-social-fb w-100" onclick="alert('Đăng nhập Facebook OAuth cần cấu hình AppId/AppSecret trong Program.cs. Bạn có thể dùng tài khoản demo bên dưới để đăng nhập ngay!')">
+                        <i class="bi bi-facebook me-2"></i> Facebook
+                    </button>
+                </div>
+                <div class="col-sm-6">
+                    <button type="button" class="btn kf-social-btn kf-social-gg w-100" onclick="alert('Đăng nhập Google OAuth cần cấu hình ClientId/ClientSecret trong Program.cs. Bạn có thể dùng tài khoản demo bên dưới để đăng nhập ngay!')">
+                        <i class="bi bi-google me-2"></i> Google
+                    </button>
+                </div>
+            </div>
+
+            <div class="small text-muted text-center border-top pt-3">
+                <strong>Tài khoản mẫu:</strong> Admin <code>admin@kleverfruit.vn</code> / <code>Admin@123</code> &bull;
+                Khách <code>khachhang@kleverfruit.vn</code> / <code>User@123</code>
+            </div>
+        </form>
+    </div>
+</div>

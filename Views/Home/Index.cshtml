@@ -1,0 +1,236 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Trang chủ";
+    var banners = Model.Banners.Any() ? Model.Banners : new List<Banner>
+    {
+        new Banner { Title = "Klever Fruit", ImageUrl = "https://cdn.hstatic.net/themes/200000528965/1001501460/14/slide_2_img_2048x2048.jpg?v=329", LinkUrl = "/Product?type=gift" }
+    };
+}
+
+<!-- 1. Hero Slider -->
+<section class="kf-hero-slider">
+    <div id="kfHeroCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3500" data-bs-pause="false">
+        <div class="carousel-indicators kf-hero-dots">
+            @for (int i = 0; i < banners.Count; i++)
+            {
+                <button type="button" data-bs-target="#kfHeroCarousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-label="Slide @(i + 1)"></button>
+            }
+        </div>
+        <div class="carousel-inner">
+            @for (int i = 0; i < banners.Count; i++)
+            {
+                <div class="carousel-item @(i == 0 ? "active" : "")">
+                    <a href="@banners[i].LinkUrl"><img src="@banners[i].ImageUrl" class="d-block w-100 kf-banner-img" alt="@banners[i].Title" /></a>
+                </div>
+            }
+        </div>
+        <button class="carousel-control-prev kf-carousel-arrow" type="button" data-bs-target="#kfHeroCarousel" data-bs-slide="prev"><span class="kf-arrow-box"><i class="bi bi-chevron-left"></i></span></button>
+        <button class="carousel-control-next kf-carousel-arrow" type="button" data-bs-target="#kfHeroCarousel" data-bs-slide="next"><span class="kf-arrow-box"><i class="bi bi-chevron-right"></i></span></button>
+    </div>
+</section>
+
+<!-- 2. TIN TỨC NỔI BẬT -->
+<section class="container my-5">
+    <div class="position-relative mb-4">
+        <div class="kf-boxed-heading"><span data-i18n="sec_news">TIN TỨC NỔI BẬT</span></div>
+        <div class="kf-sec-arrows">
+            <button type="button" class="kf-sec-arrow" data-slide-row="#rowNews" data-dir="prev" aria-label="Trước"><i class="bi bi-chevron-left"></i></button>
+            <button type="button" class="kf-sec-arrow" data-slide-row="#rowNews" data-dir="next" aria-label="Sau"><i class="bi bi-chevron-right"></i></button>
+        </div>
+    </div>
+    <div id="rowNews" class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        @foreach (var post in Model.FeaturedPosts)
+        {
+            <div class="col">
+                <article class="kf-news-card h-100 d-flex flex-column bg-white">
+                    <a asp-controller="Home" asp-action="PostDetail" asp-route-id="@post.Id" class="d-block overflow-hidden">
+                        <img src="@post.ImageUrl" alt="@post.Title" class="kf-news-img" loading="lazy" />
+                    </a>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <h6 class="kf-news-title mb-2"><a asp-controller="Home" asp-action="PostDetail" asp-route-id="@post.Id" class="text-decoration-none text-dark">@post.Title</a></h6>
+                        <p class="kf-news-excerpt text-muted small mb-3">@post.Summary</p>
+                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center kf-news-meta">
+                            <span><i class="bi bi-calendar3 me-1"></i>@post.PublishedAt.ToString("dd") Tháng @post.PublishedAt.ToString("MM, yyyy")</span>
+                            <a asp-controller="Home" asp-action="PostDetail" asp-route-id="@post.Id" class="text-muted text-decoration-none">Xem thêm &raquo;</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- 3. SẢN PHẨM BÁN CHẠY NHẤT -->
+<section class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="kf-heading-uppercase mb-0 d-flex align-items-center gap-2">
+            <svg width="32" height="28" viewBox="0 0 36 32" xmlns="http://www.w3.org/2000/svg" style="vertical-align:-5px;margin-right:6px;">
+                <path d="M5 10 L24 7 L26 26 L7 29 Z" fill="#D91E18" />
+                <path d="M11 10 C11 5 18 4 19 8" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" />
+                <text x="8" y="18" fill="#FFF" font-size="5.5" font-weight="800" transform="rotate(-7 8 18)">FLASH</text>
+                <text x="8" y="24" fill="#FFE600" font-size="6.5" font-weight="900" transform="rotate(-7 8 24)">SALE</text>
+                <polygon points="27,1 18,16 24,16 20,30 33,12 26,12" fill="#FFD400" stroke="#E69500" stroke-width="1" />
+            </svg>
+            <span data-i18n="section_bestseller">SẢN PHẨM BÁN CHẠY NHẤT</span>
+        </h4>
+        <div class="d-flex align-items-center gap-2">
+            <a asp-controller="Product" asp-action="Index" asp-route-type="bestseller" class="small text-decoration-none fw-semibold me-1" style="color:#5B377F;">Xem tất cả &raquo;</a>
+            <button type="button" class="kf-sec-arrow" data-slide-row="#rowBestSeller" data-dir="prev" aria-label="Trước"><i class="bi bi-chevron-left"></i></button>
+            <button type="button" class="kf-sec-arrow" data-slide-row="#rowBestSeller" data-dir="next" aria-label="Sau"><i class="bi bi-chevron-right"></i></button>
+        </div>
+    </div>
+    <div id="rowBestSeller" class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3">
+        @foreach (var p in Model.BestSellers)
+        {
+            <div class="col"><partial name="_ProductCard" model="p" /></div>
+        }
+    </div>
+</section>
+
+<!-- 4. QUÀ TẶNG TRÁI CÂY -->
+<section class="container my-5">
+    <div class="kf-boxed-heading mb-3"><span data-i18n="section_gift">QUÀ TẶNG TRÁI CÂY</span></div>
+    <div class="kf-cat-tabs mb-4" data-tab-grid="#gridGift" data-section="gift" data-viewall="#viewAllGift">
+        <button type="button" class="kf-cat-tab active" data-filter="" data-label="Chúc Mừng Nhân Dịp" data-url="/Product?type=gift"><span class="kf-tab-ico">🎉</span><span>Chúc Mừng Nhân Dịp</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="cao cấp|vip|hoàng gia|thượng hạng" data-label="Quà Tặng Cao Cấp" data-url="/Product?type=gift"><span class="kf-tab-ico">🎁</span><span>Quà Tặng Cao Cấp</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="cảm ơn|tri ân|hộp quà" data-label="Cảm Ơn" data-url="/Product?type=gift"><span class="kf-tab-ico">💌</span><span>Cảm ơn</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="sức khỏe|tươi|nho|táo" data-label="Chúc Sức Khỏe" data-url="/Product?type=gift"><span class="kf-tab-ico">🌷</span><span>Chúc sức khỏe</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="chúc mừng|giỏ quà" data-label="Chúc Mừng" data-url="/Product?type=gift"><span class="kf-tab-ico">🥳</span><span>Chúc mừng</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="sinh nhật|hộp" data-label="Sinh Nhật" data-url="/Product?type=gift"><span class="kf-tab-ico">🎊</span><span>Sinh nhật</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="chia buồn|xanh|trắng" data-label="Chia Buồn" data-url="/Product?type=gift"><span class="kf-tab-ico">💐</span><span>Chia buồn</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="thắp lễ|lễ|tết" data-label="Thắp Lễ" data-url="/Product?type=gift"><span class="kf-tab-ico">🌼</span><span>Thắp Lễ</span></button>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-2 d-none d-lg-block">
+            <a asp-controller="Product" asp-action="Index" asp-route-type="gift" class="kf-side-banner h-100 text-decoration-none">
+                <div class="kf-side-banner-top"><div class="kf-side-script">Quà tặng<br />Trái cây</div><svg class="kf-side-wave-over" viewBox="0 0 200 210" preserveAspectRatio="none"><path d="M0,0 L200,0 L200,196 C140,154 54,158 0,108 Z" fill="#e7c5b3"/><path d="M0,0 L200,0 L200,186 C140,144 54,148 0,98 Z" fill="var(--kf-purple)"/></svg></div>
+                <div class="kf-side-banner-img"><img src="https://cdn.hstatic.net/products/200000528965/gio-trai-cay-dep-chuc-mung_7552bd1808be4fcd89600645fdbd4f16_master.jpg" alt="Quà tặng trái cây" /></div>
+            </a>
+        </div>
+        <div class="col-lg-10">
+            <div id="gridGift" class="row row-cols-2 row-cols-md-4 g-3">
+                @foreach (var p in Model.GiftProducts)
+                {
+                    <div class="col" data-search="@($"{p.Name} {p.Category?.Name} {p.Origin?.Name} {p.ShortDescription}".ToLower())"><partial name="_ProductCard" model="p" /></div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="text-center mt-4">
+        <a id="viewAllGift" href="/Product?type=gift" class="btn kf-btn-viewall">Xem tất cả Chúc Mừng Nhân Dịp</a>
+    </div>
+</section>
+
+<!-- 5. SẢN PHẨM -->
+<section class="container my-5">
+    <div class="kf-boxed-heading mb-3"><span data-i18n="nav_products">SẢN PHẨM</span></div>
+    <div class="kf-cat-tabs mb-4" data-tab-grid="#gridSeasonal" data-section="product" data-viewall="#viewAllSeasonal">
+        <button type="button" class="kf-cat-tab active" data-filter="" data-label="Trái Cây Đang Mùa" data-url="/Product"><span class="kf-tab-ico">🍊</span><span>Trái Cây Đang Mùa</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="cherry" data-label="Cherry Nhập Khẩu" data-url="/Product?keyword=Cherry"><span class="kf-tab-ico">🍒</span><span>Cherry Nhập Khẩu</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="nho" data-label="Nho Nhập Khẩu" data-url="/Product?keyword=Nho"><span class="kf-tab-ico">🍇</span><span>Nho Nhập Khẩu</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="táo" data-label="Táo Nhập Khẩu" data-url="/Product?keyword=Táo"><span class="kf-tab-ico">🍎</span><span>Táo Nhập Khẩu</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="kiwi|việt quất|dâu" data-label="Kiwi &amp; Berry" data-url="/Product?keyword=Kiwi"><span class="kf-tab-ico">🥝</span><span>Kiwi</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="việt nam|dưa|xoài" data-label="Trái Cây Việt Nam" data-url="/Product?keyword=Việt Nam"><span class="kf-tab-ico">🍈</span><span>Trái cây Việt Nam</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="tiện lợi|cắt sẵn|set" data-label="Trái Cây Cắt Sẵn" data-url="/Product?type=daily"><span class="kf-tab-ico">🥗</span><span>Trái Cây Cắt Sẵn</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="đồ uống|nước ép|cam" data-label="Đồ Uống" data-url="/Product?type=daily"><span class="kf-tab-ico">🧃</span><span>Đồ Uống</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="gift card|thẻ quà" data-label="Thẻ Quà Tặng" data-url="/Product?type=gift"><span class="kf-tab-ico">🎟️</span><span>Thẻ quà tặng</span></button>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-2 d-none d-lg-block">
+            <a asp-controller="Product" asp-action="Index" class="kf-side-banner h-100 text-decoration-none">
+                <div class="kf-side-banner-top"><div class="kf-side-script">Trái cây<br />theo mùa</div><svg class="kf-side-wave-over" viewBox="0 0 200 210" preserveAspectRatio="none"><path d="M0,0 L200,0 L200,196 C140,154 54,158 0,108 Z" fill="#e7c5b3"/><path d="M0,0 L200,0 L200,186 C140,144 54,148 0,98 Z" fill="var(--kf-purple)"/></svg></div>
+                <div class="kf-side-banner-img"><img src="https://cdn.hstatic.net/products/200000528965/nho-royal-vine-han-quoc_eab546281b704526a21fa71d9ff33094_master.jpg" alt="Trái cây theo mùa" /></div>
+            </a>
+        </div>
+        <div class="col-lg-10">
+            <div id="gridSeasonal" class="row row-cols-2 row-cols-md-4 g-3">
+                @foreach (var p in Model.SeasonalProducts)
+                {
+                    <div class="col" data-search="@($"{p.Name} {p.Category?.Name} {p.Origin?.Name} {p.ShortDescription}".ToLower())"><partial name="_ProductCard" model="p" /></div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="text-center mt-4">
+        <a id="viewAllSeasonal" href="/Product" class="btn kf-btn-viewall">Xem tất cả Trái Cây Đang Mùa</a>
+    </div>
+</section>
+
+<!-- 6. SỐNG LÀNH MỖI NGÀY -->
+<section class="container my-5">
+    <div class="kf-boxed-heading mb-3"><span>SỐNG LÀNH MỖI NGÀY</span></div>
+    <div class="kf-cat-tabs mb-4" data-tab-grid="#gridDaily" data-section="daily" data-viewall="#viewAllDaily">
+        <button type="button" class="kf-cat-tab active" data-filter="" data-label="Tươi Mới Mỗi Ngày" data-url="/Product?type=daily"><span class="kf-tab-ico">🍎</span><span>Tươi mới mỗi ngày</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="3 người|cho gia đình bạn" data-label="BST Vitamin Gia Đình 3 Người" data-url="/Product?type=daily&keyword=Vitamin"><span class="kf-tab-ico">👨‍👩‍👧</span><span>BST Vitamin cho gia đình 3 người</span></button>
+        <button type="button" class="kf-cat-tab" data-filter="5 người|4-5" data-label="BST Vitamin Gia Đình 4-5 Người" data-url="/Product?type=daily&keyword=5 người"><span class="kf-tab-ico">👨‍👩‍👧‍👦</span><span>BST Vitamin cho gia đình 4-5 người</span></button>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-2 d-none d-lg-block">
+            <a asp-controller="Product" asp-action="Index" asp-route-type="daily" class="kf-side-banner h-100 text-decoration-none">
+                <div class="kf-side-banner-top"><div class="kf-side-script">Your Daily<br />Fresh</div><svg class="kf-side-wave-over" viewBox="0 0 200 210" preserveAspectRatio="none"><path d="M0,0 L200,0 L200,196 C140,154 54,158 0,108 Z" fill="#e7c5b3"/><path d="M0,0 L200,0 L200,186 C140,144 54,148 0,98 Z" fill="var(--kf-purple)"/></svg></div>
+                <div class="kf-side-banner-img"><img src="https://cdn.hstatic.net/products/200000528965/vitamin-cho-gia-dinh-5-nguoi-ngay-thu-2-nang-luong-cho-tuan-moi_c91a933b1b8e40d19c0cf481a7288762_master.jpg" alt="Sống sang sống lành" /></div>
+            </a>
+        </div>
+        <div class="col-lg-10">
+            <div id="gridDaily" class="row row-cols-2 row-cols-md-4 g-3">
+                @foreach (var p in Model.DailyProducts)
+                {
+                    <div class="col" data-search="@($"{p.Name} {p.Category?.Name} {p.Origin?.Name} {p.ShortDescription}".ToLower())"><partial name="_ProductCard" model="p" /></div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="text-center mt-4">
+        <a id="viewAllDaily" href="/Product?type=daily" class="btn kf-btn-viewall">Xem tất cả Tươi Mới Mỗi Ngày</a>
+    </div>
+</section>
+
+<!-- 7. KLEVER FRUIT, CÂU CHUYỆN CỦA CHÚNG TÔI -->
+<section class="container my-5">
+    <div class="kf-boxed-heading mb-4"><span>KLEVER FRUIT, CÂU CHUYỆN CỦA CHÚNG TÔI</span></div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        @foreach (var post in Model.FeaturedPosts)
+        {
+            <div class="col">
+                <article class="kf-news-card h-100 d-flex flex-column bg-white">
+                    <a asp-controller="Home" asp-action="PostDetail" asp-route-id="@post.Id" class="d-block overflow-hidden">
+                        <img src="@post.ImageUrl" alt="@post.Title" class="kf-news-img" loading="lazy" />
+                    </a>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <h6 class="kf-news-title mb-2"><a asp-controller="Home" asp-action="PostDetail" asp-route-id="@post.Id" class="text-decoration-none text-dark">@post.Title</a></h6>
+                        <p class="kf-news-excerpt text-muted small mb-3">@post.Summary</p>
+                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center kf-news-meta">
+                            <span><i class="bi bi-calendar3 me-1"></i>@post.PublishedAt.ToString("dd") Tháng @post.PublishedAt.ToString("MM, yyyy")</span>
+                            <a asp-controller="Home" asp-action="PostDetail" asp-route-id="@post.Id" class="text-muted text-decoration-none">Xem thêm &raquo;</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- 8. KLEVER FRUIT, CÂU CHUYỆN CỦA CHÚNG TÔI QUA NHỮNG THƯỚC PHIM -->
+<section class="container my-5 pb-3">
+    <div class="kf-boxed-heading mb-4"><span>KLEVER FRUIT, CÂU CHUYỆN CỦA CHÚNG TÔI QUA NHỮNG THƯỚC PHIM</span></div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        @foreach (var post in Model.StoryPosts)
+        {
+            <div class="col">
+                <article class="kf-news-card h-100 d-flex flex-column bg-white">
+                    <a asp-controller="Home" asp-action="PostDetail" asp-route-id="@post.Id" class="d-block overflow-hidden position-relative">
+                        <img src="@post.ImageUrl" alt="@post.Title" class="kf-news-img" loading="lazy" />
+                    </a>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <h6 class="kf-news-title mb-2"><a asp-controller="Home" asp-action="PostDetail" asp-route-id="@post.Id" class="text-decoration-none text-dark">@post.Title</a></h6>
+                        <p class="kf-news-excerpt text-muted small mb-3">@post.Summary</p>
+                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center kf-news-meta">
+                            <span><i class="bi bi-calendar3 me-1"></i>@post.PublishedAt.ToString("dd") Tháng @post.PublishedAt.ToString("MM, yyyy")</span>
+                            <a asp-controller="Home" asp-action="PostDetail" asp-route-id="@post.Id" class="text-muted text-decoration-none">Xem thêm &raquo;</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+</section>

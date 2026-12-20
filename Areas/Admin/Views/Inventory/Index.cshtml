@@ -1,0 +1,58 @@
+@model List<InventoryLog>
+@{
+    ViewData["Title"] = "Nhật ký Nhập / Xuất kho";
+    var variants = ViewBag.Variants as List<ProductVariant> ?? new List<ProductVariant>();
+}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="adm-card p-4">
+            <h6 class="fw-bold mb-3">Nhập / Điều chỉnh kho nhanh</h6>
+            <form asp-action="QuickStock" method="post" class="d-flex flex-column gap-3">
+                <div>
+                    <label class="form-label small fw-bold">Chọn sản phẩm &amp; quy cách</label>
+                    <select name="variantId" class="form-select form-select-sm" required>
+                        @foreach (var v in variants)
+                        {
+                            <option value="@v.Id">@v.Product?.Name — @v.WeightOrSize (Tồn: @v.StockQuantity)</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label small fw-bold">Số lượng (+ nhập / - xuất)</label>
+                    <input type="number" name="changeQuantity" value="20" class="form-control form-control-sm" required />
+                </div>
+                <div>
+                    <label class="form-label small fw-bold">Lý do</label>
+                    <input type="text" name="reason" class="form-control form-control-sm" placeholder="VD: Nhập lô Cherry Úc mới về" />
+                </div>
+                <button type="submit" class="btn btn-adm-primary btn-sm">Cập nhật kho</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="adm-card overflow-hidden">
+            <div class="p-3 px-4 border-bottom"><h6 class="fw-bold mb-0">Lịch sử biến động tồn kho</h6></div>
+            <div class="table-responsive">
+                <table class="table adm-table mb-0">
+                    <thead><tr><th>Thời gian</th><th>Sản phẩm / Quy cách</th><th class="text-center">Biến động</th><th class="text-center">Tồn sau</th><th>Lý do / Người thực hiện</th></tr></thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">Chưa có giao dịch kho nào. Hãy nhập kho nhanh hoặc đặt/hủy đơn để xem nhật ký tự động!</td></tr>
+                        }
+                        @foreach (var l in Model)
+                        {
+                            <tr>
+                                <td class="small text-muted text-nowrap">@l.CreatedAt.ToString("dd/MM HH:mm")</td>
+                                <td><div class="fw-semibold">@l.ProductName</div><small class="text-muted">@l.VariantName</small></td>
+                                <td class="text-center"><span class="badge @(l.ChangeQuantity > 0 ? "bg-success" : "bg-danger")">@(l.ChangeQuantity > 0 ? "+" : "")@l.ChangeQuantity</span></td>
+                                <td class="text-center fw-bold">@l.StockAfter</td>
+                                <td class="small">@l.Reason<br /><span class="text-muted">Bởi: @l.CreatedBy</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

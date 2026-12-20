@@ -1,0 +1,55 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+}
+<div class="container my-5">
+    <h3 class="fw-bold kf-section-title mb-4">Lịch sử đơn hàng</h3>
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Bạn chưa có đơn hàng nào.</div>
+    }
+    else
+    {
+        <div class="table-responsive bg-white rounded-4 shadow-sm p-3">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Ngày đặt</th>
+                        <th>Chi nhánh</th>
+                        <th>Thanh toán</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@o.OrderCode</td>
+                            <td>@o.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@(o.Store?.Name ?? "-")</td>
+                            <td>
+                                <span class="small">@o.PaymentMethod</span>
+                                @if (o.PaymentStatus == "Paid")
+                                {
+                                    <span class="badge bg-success ms-1">Đã thanh toán</span>
+                                }
+                                else if (o.PaymentStatus == "Failed")
+                                {
+                                    <span class="badge bg-danger ms-1">Thất bại</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark ms-1">Chưa TT</span>
+                                }
+                            </td>
+                            <td class="fw-bold kf-price">@o.TotalAmount.ToString("N0")₫</td>
+                            <td><span class="badge bg-info text-dark">@o.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

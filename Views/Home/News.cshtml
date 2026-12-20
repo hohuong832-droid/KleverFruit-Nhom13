@@ -1,0 +1,23 @@
+@model List<Post>
+@{
+    ViewData["Title"] = "Tin tức & Kiến thức trái cây";
+}
+<div class="container my-5">
+    <h3 class="fw-bold kf-section-title mb-4">Tin Tức &amp; Cẩm Nang Quà Tặng</h3>
+    <div class="row g-4">
+        @foreach (var p in Model)
+        {
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <img src="@p.ImageUrl" class="card-img-top bg-light p-3" style="height:190px;object-fit:contain;" />
+                    <div class="card-body">
+                        <div class="small text-muted mb-1">@p.PublishedAt.ToString("dd/MM/yyyy")</div>
+                        <h5 class="fw-bold">@p.Title</h5>
+                        <p class="small text-muted">@p.Summary</p>
+                        <a asp-action="PostDetail" asp-route-id="@p.Id" class="btn btn-sm kf-btn-outline-primary">Xem chi tiết</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

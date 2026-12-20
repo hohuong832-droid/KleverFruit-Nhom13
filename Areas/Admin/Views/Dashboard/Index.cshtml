@@ -1,0 +1,212 @@
+@model AdminDashboardViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Bảng điều khiển";
+}
+
+<!-- Bộ lọc báo cáo doanh thu theo khoảng ngày -->
+<div class="adm-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <form method="get" class="d-flex flex-wrap align-items-center gap-2">
+        <span class="small fw-bold text-muted"><i class="bi bi-calendar-range me-1"></i>Lọc doanh thu:</span>
+        <input type="date" name="fromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" style="width:155px;" />
+        <span class="small text-muted">đến</span>
+        <input type="date" name="toDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" style="width:155px;" />
+        <button type="submit" class="btn btn-adm-primary btn-sm px-3">Xem báo cáo</button>
+        @if (Model.FromDate.HasValue || Model.ToDate.HasValue)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Đặt lại</a>
+        }
+    </form>
+    <div class="small text-muted">
+        <span class="me-3"><i class="bi bi-chat-dots text-warning me-1"></i><strong>@Model.UnresolvedChats</strong> chat chờ trả lời</span>
+        <span><i class="bi bi-star-fill text-warning me-1"></i><strong>@Model.TotalReviews</strong> đánh giá</span>
+    </div>
+</div>
+
+<!-- 4 KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="adm-kpi">
+            <div>
+                <div class="small text-muted mb-1">Tổng doanh thu</div>
+                <div class="fs-4 fw-bold text-dark">@Model.TotalRevenue.ToString("N0")₫</div>
+                <div class="small text-success mt-1">Đã thanh toán: @Model.PaidRevenue.ToString("N0")₫</div>
+            </div>
+            <span class="adm-kpi-icon" style="background:#efe8f7;color:#5B377F;"><i class="bi bi-currency-dollar"></i></span>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="adm-kpi">
+            <div>
+                <div class="small text-muted mb-1">Đơn hàng</div>
+                <div class="fs-4 fw-bold text-dark">@Model.TotalOrders</div>
+                <div class="small text-warning mt-1"><strong>@Model.PendingOrders</strong> chờ duyệt &bull; @Model.CompletedOrders hoàn thành</div>
+            </div>
+            <span class="adm-kpi-icon" style="background:#fff4e5;color:#d97706;"><i class="bi bi-bag-check-fill"></i></span>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="adm-kpi">
+            <div>
+                <div class="small text-muted mb-1">Sản phẩm &amp; Tồn kho</div>
+                <div class="fs-4 fw-bold text-dark">@Model.TotalProducts SP</div>
+                <div class="small text-danger mt-1"><strong>@Model.LowStockCount</strong> quy cách sắp hết (&le; 15)</div>
+            </div>
+            <span class="adm-kpi-icon" style="background:#fdecec;color:#dc2626;"><i class="bi bi-box-seam-fill"></i></span>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="adm-kpi">
+            <div>
+                <div class="small text-muted mb-1">Khách hàng &amp; Chi nhánh</div>
+                <div class="fs-4 fw-bold text-dark">@Model.TotalCustomers TK</div>
+                <div class="small text-muted mt-1">@Model.TotalStores cửa hàng &bull; @Model.TotalPosts bài viết</div>
+            </div>
+            <span class="adm-kpi-icon" style="background:#e7f5ee;color:#059669;"><i class="bi bi-people-fill"></i></span>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="adm-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Doanh thu 6 tháng gần nhất (VNĐ)</h6>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="ExportCsv" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-download me-1"></i> Xuất CSV
+                </a>
+            </div>
+            <canvas id="revenueChart" height="110"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="adm-card p-4 h-100">
+            <h6 class="fw-bold mb-3">Tỷ lệ trạng thái đơn hàng</h6>
+            <canvas id="statusChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Tables: Recent Orders + Low Stock Alerts -->
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="adm-card overflow-hidden">
+            <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0">Đơn hàng mới nhất</h6>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="small text-decoration-none fw-semibold" style="color:#5B377F;">Xem tất cả &rarr;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table adm-table mb-0">
+                    <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Thanh toán</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead>
+                    <tbody>
+                        @if (!Model.RecentOrders.Any())
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">Chưa có đơn hàng nào.</td></tr>
+                        }
+                        @foreach (var o in Model.RecentOrders)
+                        {
+                            <tr>
+                                <td><a asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id" class="fw-bold text-decoration-none" style="color:#5B377F;">@o.OrderCode</a></td>
+                                <td>@o.CustomerName<br /><small class="text-muted">@o.CreatedAt.ToString("dd/MM HH:mm")</small></td>
+                                <td><span class="badge @(o.PaymentStatus == "Paid" ? "bg-success-subtle text-success" : "bg-warning-subtle text-warning")">@o.PaymentMethod • @o.PaymentStatus</span></td>
+                                <td class="fw-bold">@o.TotalAmount.ToString("N0")₫</td>
+                                <td><span class="badge bg-light text-dark border">@o.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="adm-card overflow-hidden">
+            <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0 text-danger"><i class="bi bi-exclamation-circle me-1"></i>Cảnh báo tồn kho thấp</h6>
+                <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="small text-decoration-none" style="color:#5B377F;">Quản lý kho</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table adm-table mb-0">
+                    <thead><tr><th>Sản phẩm / Quy cách</th><th class="text-end">Tồn kho</th></tr></thead>
+                    <tbody>
+                        @if (!Model.LowStockVariants.Any())
+                        {
+                            <tr><td colspan="2" class="text-center text-success py-4">Tất cả sản phẩm đều đủ tồn kho!</td></tr>
+                        }
+                        @foreach (var v in Model.LowStockVariants)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-area="Admin" asp-controller="Products" asp-action="Edit" asp-route-id="@v.ProductId" class="fw-semibold text-dark text-decoration-none d-block">@v.Product?.Name</a>
+                                    <small class="text-muted">@v.WeightOrSize</small>
+                                </td>
+                                <td class="text-end"><span class="badge bg-danger">@v.StockQuantity</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Top 5 Sản phẩm bán chạy nhất -->
+<div class="adm-card overflow-hidden mt-3">
+    <div class="p-3 px-4 border-bottom"><h6 class="fw-bold mb-0"><i class="bi bi-trophy-fill text-warning me-1"></i>Top sản phẩm bán chạy nhất</h6></div>
+    <div class="table-responsive">
+        <table class="table adm-table mb-0">
+            <thead><tr><th>#</th><th>Tên sản phẩm</th><th class="text-center">Số lượng đã bán</th><th class="text-end">Doanh thu mang lại</th></tr></thead>
+            <tbody>
+                @if (!Model.TopProducts.Any())
+                {
+                    <tr><td colspan="4" class="text-center text-muted py-3">Chưa có dữ liệu bán hàng trong khoảng thời gian này.</td></tr>
+                }
+                @{ int rank = 1; }
+                @foreach (var tp in Model.TopProducts)
+                {
+                    <tr>
+                        <td><span class="badge @(rank == 1 ? "bg-warning text-dark" : "bg-light text-dark border")">#@(rank++)</span></td>
+                        <td class="fw-semibold">@tp.ProductName</td>
+                        <td class="text-center fw-bold">@tp.TotalSold</td>
+                        <td class="text-end fw-bold text-success">@tp.TotalRevenue.ToString("N0")₫</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    new Chart(document.getElementById('revenueChart'), {
+        type: 'bar',
+        data: {
+            labels: @Html.Raw(JsonSerializer.Serialize(Model.ChartLabels)),
+            datasets: [{
+                label: 'Doanh thu (VNĐ)',
+                data: @Html.Raw(JsonSerializer.Serialize(Model.ChartValues)),
+                backgroundColor: '#5B377F',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: @Html.Raw(JsonSerializer.Serialize(Model.StatusLabels)),
+            datasets: [{
+                data: @Html.Raw(JsonSerializer.Serialize(Model.StatusCounts)),
+                backgroundColor: ['#f59e0b', '#3b82f6', '#8b5cf6', '#10b981', '#ef4444']
+            }]
+        },
+        options: { plugins: { legend: { position: 'bottom' } } }
+    });
+</script>
+}

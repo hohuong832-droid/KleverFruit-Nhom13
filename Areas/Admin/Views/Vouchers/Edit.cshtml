@@ -1,0 +1,61 @@
+@model Voucher
+@{ ViewData["Title"] = "Chỉnh sửa mã giảm giá"; }
+<div class="adm-card p-4" style="max-width:760px;">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="Code" class="form-label small fw-bold">Mã Voucher *</label>
+        <input asp-for="Code" class="form-control text-uppercase" placeholder="VD: TET2027" required />
+        <span asp-validation-for="Code" class="text-danger small"></span>
+    </div>
+    <div class="col-md-8">
+        <label asp-for="Title" class="form-label small fw-bold">Tiêu đề hiển thị *</label>
+        <input asp-for="Title" class="form-control" placeholder="VD: Giảm 100k mừng Tết 2027" required />
+    </div>
+    <div class="col-12">
+        <label asp-for="Description" class="form-label small fw-bold">Mô tả điều kiện</label>
+        <input asp-for="Description" class="form-control" placeholder="VD: Áp dụng cho đơn hàng từ 1.000.000₫" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="DiscountType" class="form-label small fw-bold">Loại giảm giá</label>
+        <select asp-for="DiscountType" class="form-select">
+            <option value="Fixed">Giảm tiền cố định (VNĐ)</option>
+            <option value="Percent">Giảm theo phần trăm (%)</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="DiscountValue" class="form-label small fw-bold">Giá trị giảm *</label>
+        <input asp-for="DiscountValue" type="number" class="form-control" required />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="MaxDiscountAmount" class="form-label small fw-bold">Giảm tối đa (nếu theo %)</label>
+        <input asp-for="MaxDiscountAmount" type="number" class="form-control" placeholder="Để trống nếu cố định" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="MinOrderAmount" class="form-label small fw-bold">Đơn tối thiểu (VNĐ)</label>
+        <input asp-for="MinOrderAmount" type="number" class="form-control" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="UsageLimit" class="form-label small fw-bold">Giới hạn lượt dùng</label>
+        <input asp-for="UsageLimit" type="number" class="form-control" required />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ExpiryDate" class="form-label small fw-bold">Ngày hết hạn</label>
+        <input asp-for="ExpiryDate" type="date" class="form-control" required />
+    </div>
+    <div class="col-12">
+        <div class="form-check">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">Kích hoạt áp dụng ngay</label>
+        </div>
+    </div>
+</div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-adm-primary px-4">Lưu thay đổi</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+        </div>
+    </form>
+</div>

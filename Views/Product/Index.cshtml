@@ -1,0 +1,90 @@
+@model ProductFilterViewModel
+@{
+    ViewData["Title"] = Model.CurrentTitle;
+}
+<div class="container my-4">
+    <div class="row g-4">
+        <!-- Sidebar Filter -->
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header kf-topbar text-white fw-bold">
+                    <i class="bi bi-sliders me-1"></i> Bộ lọc nâng cao
+                </div>
+                <div class="card-body">
+                    <form method="get" asp-controller="Product" asp-action="Index">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Từ khóa</label>
+                            <input type="text" name="keyword" value="@Model.Keyword" class="form-control form-control-sm" placeholder="Tên sản phẩm..." />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Chủng loại</label>
+                            <select name="categoryId" class="form-select form-select-sm">
+                                <option value="">Tất cả</option>
+                                @foreach (var c in Model.Categories)
+                                {
+                                    <option value="@c.Id" selected="@(Model.CategoryId == c.Id)">@c.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Xuất xứ</label>
+                            <select name="originId" class="form-select form-select-sm">
+                                <option value="">Tất cả</option>
+                                @foreach (var o in Model.Origins)
+                                {
+                                    <option value="@o.Id" selected="@(Model.OriginId == o.Id)">@o.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Khoảng giá</label>
+                            <select name="priceRange" class="form-select form-select-sm">
+                                <option value="">Mọi mức giá</option>
+                                <option value="under-500k" selected="@(Model.PriceRange == "under-500k")">Dưới 500.000₫</option>
+                                <option value="500k-1m" selected="@(Model.PriceRange == "500k-1m")">500.000₫ - 1.000.000₫</option>
+                                <option value="1m-2.5m" selected="@(Model.PriceRange == "1m-2.5m")">1.000.000₫ - 2.500.000₫</option>
+                                <option value="over-2.5m" selected="@(Model.PriceRange == "over-2.5m")">Trên 2.500.000₫</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Sắp xếp</label>
+                            <select name="sortBy" class="form-select form-select-sm">
+                                <option value="">Nổi bật nhất</option>
+                                <option value="price-asc" selected="@(Model.SortBy == "price-asc")">Giá tăng dần</option>
+                                <option value="price-desc" selected="@(Model.SortBy == "price-desc")">Giá giảm dần</option>
+                            </select>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn kf-btn-primary btn-sm">Áp dụng bộ lọc</button>
+                            <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary btn-sm">Xóa lọc</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product List -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold kf-section-title mb-0">@Model.CurrentTitle</h4>
+                <span class="text-muted small">Tìm thấy <strong>@Model.Products.Count</strong> sản phẩm</span>
+            </div>
+
+            @if (!Model.Products.Any())
+            {
+                <div class="alert alert-warning">Không tìm thấy sản phẩm nào khớp với điều kiện lọc.</div>
+            }
+            else
+            {
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
+                    @foreach (var p in Model.Products)
+                    {
+                        <div class="col">
+                            <partial name="_ProductCard" model="p" />
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

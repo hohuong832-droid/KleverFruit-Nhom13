@@ -1,0 +1,170 @@
+@model Product
+@{
+    ViewData["Title"] = Model.Name;
+    var variants = Model.Variants.OrderBy(v => v.EffectivePrice).ToList();
+    var first = variants.FirstOrDefault();
+    var related = ViewBag.RelatedProducts as List<Product> ?? new List<Product>();
+}
+<div class="container my-5">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Product" asp-action="Index" asp-route-categoryId="@Model.CategoryId">@Model.Category?.Name</a></li>
+            <li class="breadcrumb-item active">@Model.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4 bg-white p-4 rounded-4 shadow-sm">
+        <div class="col-md-5 text-center bg-light rounded-3 p-4 d-flex align-items-center justify-content-center">
+            <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid" style="max-height: 360px;" />
+        </div>
+        <div class="col-md-7">
+            <div class="d-flex gap-2 mb-2">
+                <span class="badge bg-light text-dark border"><i class="bi bi-globe me-1"></i>Xuất xứ: @Model.Origin?.Name</span>
+                @if (Model.IsGift)
+                {
+                    <span class="badge kf-badge-gold"><i class="bi bi-gift-fill me-1"></i>Quà tặng cao cấp</span>
+                }
+            </div>
+            <h2 class="fw-bold mb-2">@Model.Name</h2>
+            <p class="text-muted">@Model.ShortDescription</p>
+
+            <div class="p-3 bg-light rounded-3 mb-3">
+                <span id="detailSalePrice" class="fs-3 fw-bold kf-price">@((first?.EffectivePrice ?? 0).ToString("N0"))₫</span>
+                @if (first != null && first.DiscountPercent > 0)
+                {
+                    <span id="detailOriginalPrice" class="text-muted text-decoration-line-through ms-2">@first.OriginalPrice.ToString("N0")₫</span>
+                    <span id="detailDiscountBadge" class="badge bg-danger ms-2">-@first.DiscountPercent%</span>
+                }
+                else
+                {
+                    <span id="detailOriginalPrice" class="text-muted text-decoration-line-through ms-2 d-none"></span>
+                    <span id="detailDiscountBadge" class="badge bg-danger ms-2 d-none"></span>
+                }
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Chọn quy cách / Trọng lượng:</label>
+                <div class="d-flex flex-wrap gap-2">
+                    @for (int i = 0; i < variants.Count; i++)
+                    {
+                        var v = variants[i];
+                        <button type="button"
+                                class="btn btn-outline-secondary variant-btn @(i == 0 ? "active kf-variant-active" : "")"
+                                data-variant-id="@v.Id"
+                                data-price="@v.EffectivePrice.ToString("N0")₫"
+                                data-original="@v.OriginalPrice.ToString("N0")₫"
+                                data-discount="@v.DiscountPercent">
+                            @v.WeightOrSize
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="row g-2 align-items-center mb-4">
+                <div class="col-auto">
+                    <label class="form-label fw-bold mb-0">Số lượng:</label>
+                </div>
+                <div class="col-auto">
+                    <input type="number" id="detailQty" value="1" min="1" max="50" class="form-control" style="width: 90px;" />
+                </div>
+                <div class="col">
+                    <button type="button" id="btnAddDetailCart" class="btn kf-btn-primary btn-lg w-100" data-variant-id="@(first?.Id ?? 0)">
+                        <i class="bi bi-bag-plus me-1"></i> Thêm vào giỏ hàng
+                    </button>
+                </div>
+            </div>
+
+            <div class="border-top pt-3 small">
+                <h6 class="fw-bold">Mô tả chi tiết</h6>
+                <p class="text-muted mb-2">@Model.Description</p>
+                <div class="alert alert-success py-2 mb-0">
+                    <i class="bi bi-shield-check me-1"></i> Cam kết hoàn tiền &amp; đổi trả không lý do trong 48h.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (related.Any())
+    {
+        <div class="mt-5">
+            <h4 class="fw-bold kf-section-title mb-3">Sản phẩm cùng danh mục</h4>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+                @foreach (var item in related)
+                {
+                    <div class="col">
+                        <partial name="_ProductCard" model="item" />
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Đánh giá sản phẩm từ khách hàng -->
+    <div class="bg-white p-4 rounded-4 shadow-sm mt-5">
+        @{
+            var reviews = ViewBag.Reviews as List<ProductReview> ?? new List<ProductReview>();
+            var avgRating = reviews.Any() ? reviews.Average(r => r.Rating) : 5.0;
+        }
+        <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4">
+            <div>
+                <h5 class="fw-bold mb-1">Đánh giá sản phẩm (@reviews.Count)</h5>
+                <div class="text-warning small">
+                    @for (int s = 1; s <= 5; s++) { <i class="bi @(s <= Math.Round(avgRating) ? "bi-star-fill" : "bi-star")"></i> }
+                    <span class="text-dark fw-semibold ms-1">@avgRating.ToString("0.0") / 5.0</span>
+                </div>
+            </div>
+        </div>
+
+        @if (TempData["ReviewSuccess"] != null)
+        {
+            <div class="alert alert-success small py-2">@TempData["ReviewSuccess"]</div>
+        }
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                @if (!reviews.Any())
+                {
+                    <p class="small text-muted">Chưa có đánh giá nào. Hãy là người đầu tiên nhận xét sản phẩm này!</p>
+                }
+                @foreach (var r in reviews)
+                {
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong class="small">@r.CustomerName</strong>
+                            <small class="text-muted">@r.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                        </div>
+                        <div class="text-warning small my-1">
+                            @for (int s = 1; s <= 5; s++) { <i class="bi @(s <= r.Rating ? "bi-star-fill" : "bi-star")"></i> }
+                        </div>
+                        <p class="small mb-1">@r.Comment</p>
+                        @if (!string.IsNullOrWhiteSpace(r.AdminReply))
+                        {
+                            <div class="bg-light rounded-2 p-2 mt-2 small border-start border-3" style="border-color:#5B377F!important;">
+                                <strong style="color:#5B377F;">Phản hồi từ Klever Fruit:</strong> @r.AdminReply
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-lg-5">
+                <div class="bg-light rounded-3 p-3">
+                    <h6 class="fw-bold small mb-3">Gửi đánh giá của bạn</h6>
+                    <form asp-action="AddReview" method="post" class="d-flex flex-column gap-2">
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <input type="text" name="customerName" class="form-control form-control-sm" value="@(User.Identity?.IsAuthenticated == true ? User.Identity.Name : "")" placeholder="Họ tên của bạn *" required />
+                        <select name="rating" class="form-select form-select-sm">
+                            <option value="5">★★★★★ — Rất hài lòng (5 sao)</option>
+                            <option value="4">★★★★☆ — Hài lòng (4 sao)</option>
+                            <option value="3">★★★☆☆ — Bình thường (3 sao)</option>
+                            <option value="2">★★☆☆☆ — Chưa tốt (2 sao)</option>
+                            <option value="1">★☆☆☆☆ — Rất tệ (1 sao)</option>
+                        </select>
+                        <textarea name="comment" rows="3" class="form-control form-control-sm" placeholder="Chia sẻ cảm nhận về độ tươi ngon, đóng gói..." required></textarea>
+                        <button type="submit" class="btn kf-btn-purple btn-sm mt-1">Gửi đánh giá</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,24 @@
+# Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+TestResults/
+publish/
+*.nupkg
+
+# Cấu hình cục bộ chứa khóa thật (không đưa lên GitHub)
+appsettings.Local.json
+appsettings.*.Local.json
+
+# Tài liệu báo cáo (không đưa lên GitHub)
+*.doc
+*.docx
+*.pdf
+
+# OS
+.DS_Store
+Thumbs.db
